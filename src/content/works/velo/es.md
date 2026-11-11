@@ -1,0 +1,5 @@
+---
+shortDescription: "Un reproductor de música para la terminal en un solo binario: indexa tu biblioteca, reproduce sin cortes y dibuja las carátulas."
+---
+
+**velo** es un reproductor de música para la terminal en un solo binario. Le indicas tu carpeta de música e indexa la biblioteca en SQLite a partir de las etiquetas de tus archivos, la actualiza en segundo plano en cada inicio y te deja recorrerla por artista, álbum, pista o género, con búsqueda difusa en toda la biblioteca. Reproduce MP3, FLAC, M4A/AAC, OGG Vorbis, Opus y WAV sin cortes entre pistas, y dibuja las carátulas en la terminal. La cola se puede ampliar, reordenar y mezclar sin detener la reproducción, y los favoritos, las listas y el historial se guardan en archivos TOML. Además de los archivos locales, reproduce radio por internet desde el directorio Radio Browser o cualquier URL de streaming, y sincroniza servidores Subsonic como Navidrome en el mismo índice. También tiene ReplayGain con protección contra saturación, modo bit-perfect, teclas multimedia del sistema, nueve visualizadores y trece temas. Es un único binario en Rust para macOS y Linux: sin daemon, sin servidor y sin telemetría.

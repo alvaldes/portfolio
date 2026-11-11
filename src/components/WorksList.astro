@@ -1,18 +1,30 @@
 ---
 import { getLangFromUrl, useTranslations } from "../i18n/utils";
+import { groupByCategory } from "../lib/project-categories";
 import { getProjects } from "../lib/projects";
 import Section from "./Section.astro";
 import WorkCard from "./WorkCard.astro";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
-const projects = await getProjects(lang);
+const sections = groupByCategory(await getProjects(lang));
 ---
 
 <Section delay={0.2} id="works" class="w-full">
 	<h1 class="mb-2 text-2xl font-bold">{t("works.title")}</h1>
 	<hr class="border-foreground/15" />
-	<div class="my-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-		{projects.map((project, index) => <WorkCard project={project} eager={index === 0} />)}
-	</div>
+	{
+		sections.map((section, sectionIndex) => (
+			<section aria-labelledby={`works-${section.category}`} class="my-6">
+				<h2 id={`works-${section.category}`} class="mb-4 text-xl font-semibold">
+					{t(`works.categories.${section.category}`)}
+				</h2>
+				<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+					{section.projects.map((project, index) => (
+						<WorkCard project={project} eager={sectionIndex === 0 && index === 0} />
+					))}
+				</div>
+			</section>
+		))
+	}
 </Section>

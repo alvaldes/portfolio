@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { PROJECT_CATEGORIES } from "./lib/project-categories";
 
 // Data shared by every language.
 const projects = defineCollection({
@@ -8,6 +9,8 @@ const projects = defineCollection({
 	schema: z.object({
 		// Position on the Works page; getCollection() does not keep the file order.
 		order: z.number().int(),
+		// Section of the Works page the project is listed under.
+		category: z.enum(PROJECT_CATEGORIES),
 		title: z.string(),
 		year: z.string(),
 		stack: z.string(),
