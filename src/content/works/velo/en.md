@@ -1,0 +1,5 @@
+---
+shortDescription: "A single-binary music player for your terminal: it indexes your library, plays gaplessly and draws cover art."
+---
+
+**velo** is a single-binary music player for your terminal. Point it at your music folder and it indexes the library from your files' own tags into SQLite, refreshes it in the background on every launch and lets you browse it by artist, album, track or genre, with fuzzy search across all of it. It plays MP3, FLAC, M4A/AAC, OGG Vorbis, Opus and WAV gaplessly, and draws cover art in the terminal. The queue can be appended, reordered and shuffled without stopping playback, and favourites, playlists and history live in plain TOML files. Beyond local files it plays internet radio from the Radio Browser directory and any stream URL, and syncs Subsonic servers such as Navidrome into the same index. It also has ReplayGain with clipping protection, a bit-perfect mode, OS media keys, nine visualizers and thirteen themes. It is one Rust binary for macOS and Linux: no daemon, no server and no telemetry.

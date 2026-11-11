@@ -2,6 +2,7 @@
 	{
 		"id": "jump",
 		"order": 1,
+		"category": "macos",
 		"title": "JUMP",
 		"year": "2026",
 		"website": "https://alvaldes.github.io/jump/",
@@ -16,6 +17,7 @@
 	{
 		"id": "netty",
 		"order": 2,
+		"category": "macos",
 		"title": "Netty",
 		"year": "2026",
 		"website": "https://alvaldes.github.io/netty/",
@@ -28,8 +30,26 @@
 		"thumbMockup": "thumbMockup.webp"
 	},
 	{
-		"id": "storico",
+		"id": "velo",
 		"order": 3,
+		"category": "terminal",
+		"title": "velo",
+		"year": "2026",
+		"website": "https://alvaldes.github.io/velo/",
+		"sourceCode": "https://github.com/alvaldes/velo",
+		"video": "/videos/velo/press-play.mp4",
+		"videoPoster": "videoPoster.webp",
+		"platform": "Terminal (macOS, Linux)",
+		"active": 1,
+		"stack": "Rust, Ratatui, Symphonia, cpal, SQLite",
+		"thumbCard": "thumbCard.webp",
+		"thumbFirst": "thumbFirst.webp",
+		"thumbMockup": "thumbMockup.webp"
+	},
+	{
+		"id": "storico",
+		"order": 4,
+		"category": "web",
 		"title": "Storico",
 		"year": "2026",
 		"website": "https://storico.vercel.app/",
@@ -46,7 +66,8 @@
 	},
 	{
 		"id": "launch-skills",
-		"order": 4,
+		"order": 5,
+		"category": "terminal",
 		"title": "launch-skills",
 		"year": "2026",
 		"sourceCode": "https://github.com/alvaldes/launch-skills",
@@ -59,7 +80,8 @@
 	},
 	{
 		"id": "flowmodoro",
-		"order": 5,
+		"order": 6,
+		"category": "web",
 		"title": "Flowmodoro",
 		"year": "2026",
 		"website": "https://flowmodoro-app.vercel.app/",
@@ -74,7 +96,8 @@
 	},
 	{
 		"id": "localllm-dataforge",
-		"order": 6,
+		"order": 7,
+		"category": "terminal",
 		"title": "LocalLLM-DataForge",
 		"year": "2026",
 		"sourceCode": "https://github.com/alvaldes/localllm-dataforge",
@@ -87,7 +110,8 @@
 	},
 	{
 		"id": "csv2trello",
-		"order": 7,
+		"order": 8,
+		"category": "terminal",
 		"title": "csv2trello",
 		"year": "2026",
 		"sourceCode": "https://github.com/alvaldes/csv2trello",
@@ -100,7 +124,8 @@
 	},
 	{
 		"id": "web-tools",
-		"order": 8,
+		"order": 9,
+		"category": "web",
 		"title": "ωεβ Τσφδ",
 		"year": "2024",
 		"website": "https://web-tools.vercel.app/",
@@ -113,21 +138,9 @@
 		"thumbMockup": "thumbMockup.webp"
 	},
 	{
-		"id": "search-intranet",
-		"order": 9,
-		"title": "search-intranet",
-		"year": "2022",
-		"sourceCode": "https://github.com/alvaldes/search-intranet",
-		"platform": "Web",
-		"active": 1,
-		"stack": "React.JS, TailwindCSS",
-		"thumbCard": "thumbCard.webp",
-		"thumbFirst": "thumbFirst.webp",
-		"thumbMockup": "thumbMockup.webp"
-	},
-	{
 		"id": "aterm",
 		"order": 10,
+		"category": "web",
 		"title": "aterm",
 		"year": "2022",
 		"website": "https://aterm.netlify.app/",
@@ -135,20 +148,6 @@
 		"platform": "Web",
 		"active": 1,
 		"stack": "HTML, CSS, JavaScript",
-		"thumbCard": "thumbCard.webp",
-		"thumbFirst": "thumbFirst.webp",
-		"thumbMockup": "thumbMockup.webp"
-	},
-	{
-		"id": "trivial",
-		"order": 11,
-		"title": "Trivial",
-		"year": "2021",
-		"website": "https://trivial.alvaldes.vercel.app",
-		"sourceCode": "https://github.com/alvaldes/Trivial",
-		"platform": "Web",
-		"active": 1,
-		"stack": "JavaScript, Node.js, React, Next.js, Chakra UI",
 		"thumbCard": "thumbCard.webp",
 		"thumbFirst": "thumbFirst.webp",
 		"thumbMockup": "thumbMockup.webp"

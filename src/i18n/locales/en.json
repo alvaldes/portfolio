@@ -55,6 +55,11 @@
 	"works": {
 		"title": "Projects",
 		"more": "View Details",
+		"categories": {
+			"macos": "macOS Apps",
+			"terminal": "Terminal & AI Tooling",
+			"web": "Web & Mobile"
+		},
 		"goToWeb": "go to website",
 		"website": "Website",
 		"sourceCode": "Source Code",

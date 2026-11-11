@@ -55,6 +55,11 @@
 	"works": {
 		"title": "Proyectos",
 		"more": "Ver Detalles",
+		"categories": {
+			"macos": "Apps para macOS",
+			"terminal": "Terminal y herramientas de IA",
+			"web": "Web y móvil"
+		},
 		"goToWeb": "ir al Sitio",
 		"website": "Sitio Web",
 		"sourceCode": "Código",
