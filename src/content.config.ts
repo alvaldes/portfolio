@@ -49,6 +49,9 @@ const blog = defineCollection({
 			updatedDate: z.coerce.date().optional(),
 			cover: image(),
 			coverAlt: z.string(),
+			// A muted loop under public/ shown instead of the cover on the post page; the cover stays its poster
+			// and the image of cards, feeds and social previews.
+			coverVideo: z.string().startsWith("/").optional(),
 			tags: z.array(z.string()).default([]),
 			// Drafts render in `astro dev` only.
 			draft: z.boolean().default(false),
