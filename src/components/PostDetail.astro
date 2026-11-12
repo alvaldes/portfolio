@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import { render } from "astro:content";
 import { getLangFromUrl, getLocalizedPathname, useTranslations } from "../i18n/utils";
 import { formatPostDate, type Post } from "../lib/blog";
@@ -18,7 +18,9 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const { Content, headings } = await render(post);
 const sections = tocSections(headings);
-const { title, description, pubDate, updatedDate, cover, coverAlt, tags } = post.data;
+const { title, description, pubDate, updatedDate, cover, coverAlt, coverVideo, tags } = post.data;
+// The still shown until the loop's first frame arrives.
+const coverPoster = coverVideo ? await getImage({ src: cover, width: 1536 }) : undefined;
 ---
 
 <Section delay={0.2} id={post.slug} class="relative mx-auto max-w-3xl">
@@ -67,16 +69,32 @@ const { title, description, pubDate, updatedDate, cover, coverAlt, tags } = post
 				)
 			}
 		</p>
-		<Image
-			src={cover}
-			alt={coverAlt}
-			widths={[480, 768, 1024, 1536]}
-			sizes="(min-width: 768px) 768px, 100vw"
-			loading="eager"
-			fetchpriority="high"
-			data-zoomable
-			class="mt-2 aspect-video w-full rounded-xl object-cover ring-1 ring-foreground/10"
-		/>
+		{
+			coverVideo ? (
+				<video
+					autoplay
+					loop
+					muted
+					playsinline
+					poster={coverPoster?.src}
+					aria-label={coverAlt}
+					class="mt-2 aspect-video w-full rounded-xl object-cover ring-1 ring-foreground/10"
+				>
+					<source src={coverVideo} type="video/mp4" />
+				</video>
+			) : (
+				<Image
+					src={cover}
+					alt={coverAlt}
+					widths={[480, 768, 1024, 1536]}
+					sizes="(min-width: 768px) 768px, 100vw"
+					loading="eager"
+					fetchpriority="high"
+					data-zoomable
+					class="mt-2 aspect-video w-full rounded-xl object-cover ring-1 ring-foreground/10"
+				/>
+			)
+		}
 	</header>
 
 	{sections.length > 0 && <TableOfContents headings={sections} />}
