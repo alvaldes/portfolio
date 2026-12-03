@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import { getLangFromUrl, getLocalizedPathname, useTranslations } from "../i18n/utils";
 import { getProjectImage, type Project } from "../lib/projects";
+import { transitionName } from "../lib/view-transition";
 
 interface Props {
 	project: Project;
@@ -30,6 +31,7 @@ const href = getLocalizedPathname(`/works/${project.id}`, lang);
 				loading={eager ? "eager" : "lazy"}
 				fetchpriority={eager ? "high" : undefined}
 				class="mx-auto h-[140px] w-auto rounded-[0.875rem] object-contain sm:h-[240px] md:h-[200px]"
+				style={`view-transition-name: ${transitionName("work-image", project.id)}; view-transition-class: vt-media`}
 			/>
 			<span class="absolute -top-2 -right-2 rounded-full bg-secondary px-2 py-0.5 text-sm text-primary-foreground shadow-md shadow-secondary/40">
 				{project.year}
@@ -41,7 +43,10 @@ const href = getLocalizedPathname(`/works/${project.id}`, lang);
 		>
 		</div>
 
-		<h3 class="relative z-10 mb-2 text-xl font-bold">{project.title}</h3>
+		<h3
+			class="relative z-10 mb-2 w-fit text-xl font-bold"
+			style={`view-transition-name: ${transitionName("work-title", project.id)}; view-transition-class: vt-title`}
+		>{project.title}</h3>
 		<p class="font-light text-pretty text-foreground/80">{project.shortDescription}</p>
 	</div>
 

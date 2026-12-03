@@ -146,7 +146,60 @@ html {
 	scroll-behavior: smooth;
 }
 
+/*
+ * Cross-document view transitions: the site stays a multi-page app, and the
+ * browsers that support them morph a card into the page it links to (see
+ * src/lib/view-transition.ts for the shared names). Others navigate as usual.
+ */
+@view-transition {
+	navigation: auto;
+}
+
+::view-transition-group(.vt-media),
+::view-transition-group(.vt-title) {
+	animation-duration: 0.45s;
+	animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The card shows a contained thumbnail, the page a cropped banner: crop both to the moving box. */
+::view-transition-group(.vt-media) {
+	overflow: clip;
+	border-radius: 0.75rem;
+}
+
+::view-transition-old(.vt-media),
+::view-transition-new(.vt-media) {
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Scale text by its height so a small title grows into the heading without stretching. */
+::view-transition-old(.vt-title),
+::view-transition-new(.vt-title) {
+	width: auto;
+	height: 100%;
+}
+
+/* The navbar is the same on every page: keep it still instead of fading it with the page. */
+::view-transition-group(site-navbar),
+::view-transition-new(site-navbar) {
+	animation: none;
+}
+
+::view-transition-old(site-navbar) {
+	display: none;
+}
+
+/* The page already arrives through the transition: skip the section fade-up on top of it. */
+html[data-view-transition] .animate-fade-up {
+	animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+
 	html {
 		scroll-behavior: auto;
 	}

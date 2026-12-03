@@ -133,6 +133,16 @@ const creativeWork = work
 	})();
 </script>
 
+<!-- Marks a page that arrives through a view transition, so global.css skips the section fade-up. -->
+<script is:inline>
+	window.addEventListener("pagereveal", (event) => {
+		if (event.viewTransition) {
+			// Kept after the transition: removing it would restart the fade-up.
+			document.documentElement.dataset.viewTransition = "";
+		}
+	});
+</script>
+
 <!-- Font preloads: body text weight, self-hosted (see global.css). -->
 <link
 	rel="preload"

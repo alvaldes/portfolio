@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import { getLangFromUrl, getLocalizedPathname, useTranslations } from "../i18n/utils";
 import { formatPostDate, type Post } from "../lib/blog";
+import { transitionName } from "../lib/view-transition";
 
 interface Props {
 	post: Post;
@@ -15,11 +16,13 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const href = getLocalizedPathname(`/blog/${post.slug}`, lang);
 const [tag] = post.data.tags;
+const coverStyle = `view-transition-name: ${transitionName("post-cover", post.slug)}; view-transition-class: vt-media`;
+const titleStyle = `view-transition-name: ${transitionName("post-title", post.slug)}; view-transition-class: vt-title`;
 ---
 
 <article class="group">
 	<a href={href} class="flex flex-col gap-3">
-		<div class="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+		<div class="overflow-hidden rounded-xl ring-1 ring-foreground/10" style={coverStyle}>
 			<Image
 				src={post.data.cover}
 				alt={post.data.coverAlt}
@@ -35,9 +38,9 @@ const [tag] = post.data.tags;
 
 		{
 			featured ? (
-				<h2 class="text-3xl font-bold text-balance group-hover:underline sm:text-4xl">{post.data.title}</h2>
+				<h2 class="text-3xl font-bold text-balance group-hover:underline sm:text-4xl" style={titleStyle}>{post.data.title}</h2>
 			) : (
-				<h2 class="text-lg leading-snug font-bold text-balance group-hover:underline">{post.data.title}</h2>
+				<h2 class="text-lg leading-snug font-bold text-balance group-hover:underline" style={titleStyle}>{post.data.title}</h2>
 			)
 		}
 

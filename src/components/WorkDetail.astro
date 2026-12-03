@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import { render } from "astro:content";
 import { getLangFromUrl, useTranslations } from "../i18n/utils";
 import { getProjectImage, youTubeVideoId, type Project } from "../lib/projects";
+import { transitionName } from "../lib/view-transition";
 import ExternalLink from "./ExternalLink.astro";
 import GithubIcon from "./icons/GithubIcon.astro";
 import ImageZoom from "./ImageZoom.astro";
@@ -30,7 +31,10 @@ const fullWidth = { widths: [480, 768, 1024, 1536], sizes: "(min-width: 1024px) 
 ---
 
 <Section delay={0.2} id={project.id}>
-	<div class="flex h-20 w-full items-center justify-center overflow-hidden sm:h-32 md:rounded-xl lg:h-40">
+	<div
+		class="flex h-20 w-full items-center justify-center overflow-hidden sm:h-32 md:rounded-xl lg:h-40"
+		style={`view-transition-name: ${transitionName("work-image", project.id)}; view-transition-class: vt-media`}
+	>
 		<Image
 			src={getProjectImage(project.id, project.thumbFirst)}
 			alt={`${project.id}-thumbFirst`}
@@ -41,7 +45,12 @@ const fullWidth = { widths: [480, 768, 1024, 1536], sizes: "(min-width: 1024px) 
 		/>
 	</div>
 
-	<h1 class="mt-4 text-2xl font-bold">{project.title}</h1>
+	<h1
+		class="mt-4 w-fit text-2xl font-bold"
+		style={`view-transition-name: ${transitionName("work-title", project.id)}; view-transition-class: vt-title`}
+	>
+		{project.title}
+	</h1>
 	<hr class="border-foreground/15" />
 	<div class="my-3 text-pretty">
 		<Description />
