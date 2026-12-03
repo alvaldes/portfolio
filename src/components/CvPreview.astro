@@ -1,97 +1,278 @@
 ---
-import { getLangFromUrl, useTranslations } from "../i18n/utils";
+import { existsSync, statSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { getLangFromUrl, getLocalizedPathname, useTranslations } from "../i18n/utils";
 import Section from "./Section.astro";
 
 // The site language decides which CV shows by default; the visitor can still
 // pick the other one below, independently of the page language.
 const lang = getLangFromUrl(Astro.url);
-const defaultCvLang = lang.toUpperCase();
 const t = useTranslations(lang);
 
 const cvLanguages = [
-	{ id: "en", label: "EN" },
-	{ id: "es", label: "ES" },
+	{ id: "en", name: "English" },
+	{ id: "es", name: "Español" },
 ] as const;
 
-const pdf = (id: (typeof cvLanguages)[number]["id"]) => `/cv/Angel-Valdes-CV-${id.toUpperCase()}.pdf`;
+type CvLang = (typeof cvLanguages)[number]["id"];
+
+const pdf = (id: CvLang) => `/cv/Angel-Valdes-CV-${id.toUpperCase()}.pdf`;
+// The embedded viewer, and only it, asks the browser's PDF plugin to fit the page
+// to the width and to drop its own toolbar, so the sheet fills the paper frame
+// instead of sitting in a dark viewer box. Browsers that ignore these hints fall
+// back to their default viewer, which is what the frame already assumed.
+const PDF_VIEW = "#view=FitH&toolbar=0&navpanes=0";
+
+// S30: the file size is read from the PDF on disk, never copied into copy.
+// The module lives in src/components under `astro dev`, but in a bundled
+// chunk under .vercel/output/server during prerender, so try both anchors.
+const pdfPath = (id: CvLang) => {
+	const name = `Angel-Valdes-CV-${id.toUpperCase()}.pdf`;
+	const candidates = [
+		resolve(process.cwd(), "public/cv", name),
+		resolve(dirname(fileURLToPath(import.meta.url)), "../../public/cv", name),
+	];
+	const found = candidates.find((path) => existsSync(path));
+	if (!found) throw new Error(`CV PDF not found for ${id}: tried ${candidates.join(" and ")}`);
+	return found;
+};
+const prettySize = (bytes: number) => {
+	const kb = bytes / 1024;
+	return kb < 1024 ? `${Math.round(kb)} KB` : `${(kb / 1024).toFixed(1)} MB`;
+};
+const pdfSizes = {
+	en: prettySize(statSync(pdfPath("en")).size),
+	es: prettySize(statSync(pdfPath("es")).size),
+} as const;
+const cvNames = { en: "English", es: "Español" } as const;
+
+// The chip class is repeated across the three header chips.
+const chip = "rounded-full bg-foreground/10 px-3 py-1 text-xs font-semibold text-foreground/80";
+// The tinted muted card every left-column block shares.
+const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 ---
 
-<Section id="cv" class="mx-auto flex flex-col gap-6 py-4" data-cv-preview>
-	<h1 class="text-2xl font-bold md:text-3xl">{t("cv.headline")}</h1>
+<Section id="cv" class="mx-auto flex flex-col gap-8 py-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-x-12" data-cv-preview data-cv-default={lang}>
+	<!--
+		S30: the file size comes from statSync on the real PDFs, so it is always
+		current. The page count (cv.chipPages / cv.paperPages) and the update
+		date (cv.chipUpdated) are copy in the locale files: the author bumps
+		those keys whenever the PDFs in public/cv are replaced.
+	-->
+	<header class="lg:col-span-2">
+		<p class="text-xs font-bold tracking-[0.25em] text-secondary uppercase">{t("cv.eyebrow")}</p>
+		<h1 class="mt-2 max-w-3xl text-2xl font-bold text-balance md:text-3xl">{t("cv.headline")}</h1>
+		<ul class="mt-4 flex flex-wrap gap-2">
+			<li class={chip}>PDF · {t("cv.chipFormat")} · {t("cv.chipPages")} · {pdfSizes[lang]}</li>
+			<li class={chip}>{t("cv.chipUpdated")}</li>
+			<li class={chip}>{t("cv.chipLanguages")}</li>
+		</ul>
+	</header>
 
 	<!--
-		CV language selector: real buttons with aria-pressed, so the selection is
-		announced to screen readers instead of only being coloured. Works without
-		JavaScript too: the default render already matches aria-pressed.
+		Version selector and the per-language actions. For cv.* copy blocks,
+		the selected language's actions start visible and the other pair
+		carries the HTML hidden attribute (never a `hidden` class: in Tailwind
+		v4 the display utility would beat it and four actions showed — S27).
 	-->
-	<div class="flex flex-wrap items-center gap-3">
-		<span id="cv-language-label" class="text-sm text-foreground/80">{t("cv.language")}</span>
-		<div class="flex gap-1 rounded-xl bg-foreground/10 p-1" role="group" aria-labelledby="cv-language-label">
+	<div class={`${card} lg:col-start-1`}>
+		<p id="cv-version-label" class="text-xs tracking-widest text-foreground/60 font-bold uppercase">{t("cv.version")}</p>
+
+		<!--
+			CV language selector: real buttons with aria-pressed, so the selection is
+			announced to screen readers instead of only being coloured. Works without
+			JavaScript too: the default render already matches aria-pressed.
+		-->
+		<div class="mt-2 inline-flex rounded-full bg-foreground/10 p-1" role="group" aria-labelledby="cv-version-label">
 			{
-				cvLanguages.map(({ id, label }) => (
+				cvLanguages.map(({ id, name }) => (
 					<button
 						type="button"
 						data-cv-language={id}
-						data-pdf-title={`${t("cv.title")} · ${label}`}
-						aria-pressed={id === lang.toLowerCase()}
-						class="cursor-pointer rounded-lg px-3 py-1 text-sm font-bold transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-primary"
+						data-cv-title={`${t("cv.title")} · ${name}`}
+						aria-pressed={id === lang}
+						class="cursor-pointer rounded-full px-4 py-1.5 text-sm font-bold text-foreground/70 transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-primary"
 					>
-						{label}
+						{name}
 					</button>
 				))
 			}
 		</div>
+
+		<!--
+			Both language pairs are in the DOM and reachable with JavaScript disabled:
+			download (with the required download attribute) and "open in a new tab",
+			per CV. Below md the sticky bottom bar carries these actions instead.
+		-->
+		<div class="mt-5 flex flex-col gap-3 max-md:hidden">
+			{
+				cvLanguages.map(({ id }) => (
+					<>
+						<a
+							data-cv-lang={id}
+							data-cv-download
+							hidden={id !== lang}
+							href={pdf(id)}
+							download={`Angel-Valdes-CV-${id.toUpperCase()}.pdf`}
+							class="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-center font-bold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary"
+						>
+							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+							</svg>
+							{t("cv.download")}
+						</a>
+						<a
+							data-cv-lang={id}
+							hidden={id !== lang}
+							href={pdf(id)}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="flex items-center justify-center gap-2 rounded-xl bg-secondary/10 px-5 py-2.5 text-center font-bold text-secondary hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-primary"
+						>
+							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+							</svg>
+							{t("cv.openInTab")}
+						</a>
+					</>
+				))
+			}
+			<button
+				type="button"
+				data-cv-copy
+				data-cv-copied={t("cv.copied")}
+				class="flex cursor-pointer items-center gap-2 px-1 py-1 text-sm font-medium text-foreground/70 focus-visible:outline-2 focus-visible:outline-primary hover:text-foreground"
+			>
+				<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
+				</svg>
+				<span data-cv-copy-label>{t("cv.copyLink")}</span>
+			</button>
+		</div>
 	</div>
 
 	<!--
-		Both language pairs are in the DOM and reachable with JavaScript disabled:
-		download (with the required download attribute) and "open in a new tab",
-		per CV. The inline script only hides the pair that is not selected.
+		The preview column. On desktop the PDF rides in an iframe laid out like a
+		sheet of paper (aspect-ratio 8.5 / 11, a white sheet with a thin ring and
+		a soft shadow — not a viewer box with h-[75vh]). Below md the iframe is
+		not rendered at all: the page-1 image links to the PDF instead, so the
+		"cannot show the PDF inline" fallback sentence only exists down there.
 	-->
-	<div class="flex flex-wrap items-center gap-3">
+	<div class="flex flex-col gap-3 lg:col-start-2 lg:row-start-2 lg:row-span-3">
+		<div class="mx-auto flex w-full max-w-[760px] items-center justify-between gap-3 text-sm">
+			<div class="flex min-w-0 items-center gap-2 text-foreground/70">
+				<svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+				</svg>
+				{cvLanguages.map(({ id }) => (
+					<span data-cv-lang={id} hidden={id !== lang} class="truncate font-semibold text-foreground/80">{pdf(id).replace("/cv/", "")}</span>
+				))}
+			</div>
+			<span class="shrink-0 whitespace-nowrap text-foreground/60">{t("cv.chipFormat")} · {t("cv.paperPages")}</span>
+			{cvLanguages.map(({ id }) => (
+				<a data-cv-lang={id} hidden={id !== lang} href={pdf(id)} target="_blank" rel="noopener noreferrer" class="shrink-0 whitespace-nowrap font-bold text-secondary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
+					{t("cv.openFull")}
+				</a>
+			))}
+		</div>
+
+		<div class="mx-auto aspect-[8.5/11] w-full max-w-[760px] rounded-lg bg-white p-3 shadow-lg ring-1 ring-foreground/10 max-md:hidden md:block">
+			<iframe data-cv-embed data-cv-view={PDF_VIEW} src={`${pdf(lang)}${PDF_VIEW}`} title={`${t("cv.title")} · ${cvNames[lang]}`} class="size-full rounded-md bg-white"></iframe>
+		</div>
+
+		<p class="mx-auto max-w-[760px] text-sm text-foreground/70 md:hidden">{t("cv.previewFallback")}</p>
 		{
-			cvLanguages.map(({ id }) => (
-				<>
-					<a
-						href={pdf(id)}
-						download={`Angel-Valdes-CV-${id.toUpperCase()}.pdf`}
-						class:list={[
-							"inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary",
-							id !== lang.toLowerCase() && "hidden",
-						]}
-						data-cv-lang={id}
-					>
-						{t("cv.download")}
-					</a>
-					<a
-						href={pdf(id)}
-						target="_blank"
-						rel="noopener noreferrer"
-						class:list={[
-							"inline-flex items-center gap-2 rounded-xl bg-secondary/10 px-5 py-2.5 font-bold text-secondary hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-primary",
-							id !== lang.toLowerCase() && "hidden",
-						]}
-						data-cv-lang={id}
-					>
-						{t("cv.openInTab")}
-					</a>
-				</>
+			cvLanguages.map(({ id, name }) => (
+				<a
+					data-cv-lang={id}
+					hidden={id !== lang}
+					href={pdf(id)}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="mx-auto block w-full max-w-[420px] md:hidden"
+				>
+					<img
+						src={`/cv/Angel-Valdes-CV-${id.toUpperCase()}-page1.png`}
+						alt={`${t("cv.title")} · ${name}`}
+						loading="lazy"
+						width={935}
+						height={1211}
+						class="w-full rounded-lg bg-white ring-1 ring-foreground/10"
+					/>
+					<span class="mt-2 block text-center text-xs text-foreground/60">{t("cv.tapOpen")}</span>
+				</a>
 			))
 		}
 	</div>
 
 	<!--
-		iOS and small screens cannot render embedded PDFs, so this hint is a
-		first-class element next to the links above, not an onerror-only fallback.
+		At a glance: every claim comes from the CV itself. If the PDF changes,
+		these strings change with it — nothing is invented here (S29).
 	-->
-	<p class="text-sm text-foreground/70">{t("cv.previewFallback")}</p>
+	<div class={`${card} lg:col-start-1`}>
+		<h2 class="text-lg font-bold">{t("cv.atGlance")}</h2>
+		<dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
+			<dt class="font-bold text-foreground/80">{t("cv.glanceRole")}</dt>
+			<dd>{t("cv.glanceRoleValue")}</dd>
+			<dt class="font-bold text-foreground/80">{t("cv.glanceLocation")}</dt>
+			<dd>{t("cv.glanceLocationValue")}</dd>
+			<dt class="font-bold text-foreground/80">{t("cv.glanceExperience")}</dt>
+			<dd>{t("cv.glanceExperienceValue")}</dd>
+			<dt class="font-bold text-foreground/80">{t("cv.glanceFocus")}</dt>
+			<dd>{t("cv.glanceFocusValue")}</dd>
+		</dl>
+	</div>
 
-	<iframe
-		data-cv-embed
-		src={pdf(lang)}
-		title={`${t("cv.title")} · ${defaultCvLang}`}
-		class="w-full max-w-3xl h-[75vh] min-h-96 rounded-xl bg-white ring-1 ring-foreground/10"
-	></iframe>
+	<!-- Two next steps after the CV, in works and in mail. -->
+	<nav class={`${card} flex flex-col gap-3 lg:col-start-1`} aria-label={t("cv.nextSteps")}>
+		<a
+			href="mailto:alvaldes.dev@gmail.com"
+			class="flex items-center justify-between gap-2 rounded-xl bg-primary px-5 py-2.5 text-center font-bold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary"
+		>
+			{t("cv.nextHire")}
+			<span aria-hidden="true">→</span>
+		</a>
+		<a
+			href={getLocalizedPathname("/works", lang)}
+			class="flex items-center justify-between gap-2 rounded-xl bg-secondary/10 px-5 py-2.5 text-center font-bold text-secondary hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-primary"
+		>
+			{t("cv.nextWorks")}
+			<span aria-hidden="true">→</span>
+		</a>
+	</nav>
+
+	<!--
+		Mobile bottom bar: below md the two actions of the selected language stay
+		fixed at the bottom of the viewport, so the download never scrolls away.
+	-->
+	<div class="sticky bottom-0 z-20 -mx-4 flex items-center gap-3 border-t border-foreground/10 bg-background/95 px-4 py-3 backdrop-blur md:hidden">
+		{
+			cvLanguages.map(({ id }) => (
+				<>
+					<a
+						data-cv-lang={id}
+						hidden={id !== lang}
+						href={pdf(id)}
+						download={`Angel-Valdes-CV-${id.toUpperCase()}.pdf`}
+						class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-bold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary"
+					>
+						{t("cv.download")} · {id.toUpperCase()}
+					</a>
+					<a
+						data-cv-lang={id}
+						hidden={id !== lang}
+						href={pdf(id)}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="flex items-center justify-center gap-2 rounded-xl bg-secondary/10 px-4 py-2.5 text-center text-sm font-bold text-secondary hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-primary"
+					>
+						{t("cv.openInTabLong")}
+					</a>
+				</>
+			))
+		}
+	</div>
 </Section>
 
 <script>
@@ -101,19 +282,32 @@ const pdf = (id: (typeof cvLanguages)[number]["id"]) => `/cv/Angel-Valdes-CV-${i
 	document.querySelectorAll<HTMLElement>("[data-cv-preview]").forEach((root) => {
 		const embed = root.querySelector<HTMLIFrameElement>("[data-cv-embed]");
 		const buttons = root.querySelectorAll<HTMLButtonElement>("[data-cv-language]");
-		const actions = root.querySelectorAll<HTMLAnchorElement>("[data-cv-lang]");
-		if (!embed || buttons.length === 0) return;
+		// Every element bound to one CV language: the card actions, the sticky-bar
+		// actions, the meta-bar pieces and the page-1 image link.
+		const pieces = root.querySelectorAll<HTMLElement>("[data-cv-lang]");
+		const copyButton = root.querySelector<HTMLButtonElement>("[data-cv-copy]");
+		const copyLabel = copyButton?.querySelector<HTMLElement>("[data-cv-copy-label]");
+		if (buttons.length === 0 || pieces.length === 0) return;
+
+		let selected = root.dataset.cvDefault ?? "en";
 
 		function select(pdfLang: string) {
-			embed!.src = `/cv/Angel-Valdes-CV-${pdfLang.toUpperCase()}.pdf`;
+			selected = pdfLang;
 			for (const button of buttons) {
 				const pressed = button.dataset.cvLanguage === pdfLang;
 				button.setAttribute("aria-pressed", String(pressed));
 				// The title follows the selection, so the embed announces the CV that is
 				// actually shown and not whichever button the loop ended on.
-				if (pressed && button.dataset.pdfTitle) embed!.title = button.dataset.pdfTitle;
+				if (pressed && embed && button.dataset.cvTitle) embed.title = button.dataset.cvTitle;
 			}
-			for (const action of actions) action.classList.toggle("hidden", action.dataset.cvLang !== pdfLang);
+			if (embed) {
+				// Keep the viewer hints on the new PDF, so the frame does not jump back to
+				// the browser's default toolbar on the first switch.
+				embed.src = `/cv/Angel-Valdes-CV-${pdfLang.toUpperCase()}.pdf${embed.dataset.cvView ?? ""}`;
+			}
+			// The HTML hidden attribute, not a `hidden` class: in Tailwind v4 the
+			// display utility would beat the class and both pairs would show (S27).
+			for (const piece of pieces) piece.toggleAttribute("hidden", piece.dataset.cvLang !== pdfLang);
 		}
 
 		for (const button of buttons) {
@@ -121,5 +315,24 @@ const pdf = (id: (typeof cvLanguages)[number]["id"]) => `/cv/Angel-Valdes-CV-${i
 			if (!cvLanguage) continue;
 			button.addEventListener("click", () => select(cvLanguage));
 		}
+
+		// Copy link: copies the absolute URL of the selected language's PDF.
+		copyButton?.addEventListener("click", async () => {
+			const link = root.querySelector<HTMLAnchorElement>(`[data-cv-download][data-cv-lang="${selected}"]`);
+			const href = link?.getAttribute("href");
+			if (!href) return;
+			try {
+				await navigator.clipboard.writeText(new URL(href, location.href).href);
+				if (copyButton && copyLabel) {
+					const original = copyLabel.textContent;
+					copyLabel.textContent = copyButton.dataset.cvCopied ?? original ?? "";
+					setTimeout(() => {
+						if (copyLabel && original) copyLabel.textContent = original;
+					}, 2000);
+				}
+			} catch {
+				// Clipboard unavailable: the quiet button simply does nothing more.
+			}
+		});
 	});
 </script>

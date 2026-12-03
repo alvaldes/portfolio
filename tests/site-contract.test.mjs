@@ -92,6 +92,57 @@ describe("the CV lives on the site", () => {
 	});
 });
 
+it("ships the page-1 previews and the script that regenerates them", () => {
+		for (const lang of ["EN", "ES"]) {
+			const png = readFileSync(resolve(root, `public/cv/Angel-Valdes-CV-${lang}-page1.png`));
+			assert.equal(png.subarray(1, 4).toString(), "PNG");
+
+			// "Optimised" here means a bounded render: a raw 110dpi letter page is
+			// about 900x1165 already, so anything past 1.5 MB would be a full-res
+			// render leaking through instead of a page-1 preview.
+			const { size } = statSync(resolve(root, `public/cv/Angel-Valdes-CV-${lang}-page1.png`));
+			assert.ok(size < 1.5 * 1024 * 1024, `page-1 PNG for ${lang} is too large: ${size} bytes`);
+		}
+
+		const { scripts } = JSON.parse(read("package.json"));
+		assert.match(scripts["cv-image"], /cv-page-image\.mjs/);
+		assert.ok(existsSync(resolve(root, "scripts/cv-page-image.mjs")));
+		assert.match(read("src/components/CvPreview.astro"), /page1\.png/);
+	});
+
+	it("carries the real PDF size from disk", () => {
+		// S30: the size the page prints must come from statSync, not from copy.
+		const preview = read("src/components/CvPreview.astro");
+		assert.match(preview, /statSync\(/);
+		assert.doesNotMatch(preview, /\b8[0-9]\s?KB\b|\b0\.0?8\s?MB\b/i);
+
+		for (const lang of ["EN", "ES"]) {
+			assert.ok(statSync(resolve(root, `public/cv/Angel-Valdes-CV-${lang}.pdf`)).size > 0);
+		}
+	});
+
+	it("drives the unselected CV language pair through the hidden attribute", () => {
+		// S27: the audit found Tailwind v4 `inline-flex` beating a `hidden` class,
+		// so four actions showed at once. The unselected pair must be hidden by
+		// the HTML hidden attribute, in the markup and in the toggle script.
+		const preview = read("src/components/CvPreview.astro");
+
+		assert.match(preview, /hidden=\{/, "the unselected pair must carry the hidden attribute in the markup");
+		assert.match(preview, /toggleAttribute\("hidden"/, "the script must toggle the same attribute");
+
+		// No `hidden` may survive as a class value: outside the hidden={...}
+		// attributes, any class holding the token would reintroduce the bug.
+		const withoutAttribute = preview.replace(/hidden=\{[^}]*\}/g, "");
+		const leaking = withoutAttribute
+			.split("\n")
+			// Only actual class attributes count; prose may name the bug.
+			.filter((line) => /\bclass[:\w-]*=/.test(line) && /(^|["'`\s{])hidden([\s"'`}])/.test(line));
+		assert.deepEqual(leaking, []);
+
+		// And global.css must make the attribute beat any display utility.
+		assert.match(read("src/styles/global.css"), /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
+	});
+
 describe("what search engines read", () => {
 	it("declares the sitemap integration as a dev dependency and points robots.txt at it", () => {
 		const { devDependencies } = JSON.parse(read("package.json"));
