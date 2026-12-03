@@ -88,7 +88,7 @@ const pdf = (id: (typeof cvLanguages)[number]["id"]) => `/cv/Angel-Valdes-CV-${i
 
 	<iframe
 		data-cv-embed
-		src={pdf(lang === "es" ? "es" : "en")}
+		src={pdf(lang)}
 		title={`${t("cv.title")} · ${defaultCvLang}`}
 		class="w-full max-w-3xl h-[75vh] min-h-96 rounded-xl bg-white ring-1 ring-foreground/10"
 	></iframe>
@@ -107,8 +107,11 @@ const pdf = (id: (typeof cvLanguages)[number]["id"]) => `/cv/Angel-Valdes-CV-${i
 		function select(pdfLang: string) {
 			embed!.src = `/cv/Angel-Valdes-CV-${pdfLang.toUpperCase()}.pdf`;
 			for (const button of buttons) {
-				button.setAttribute("aria-pressed", String(button.dataset.cvLanguage === pdfLang));
-				if (button.dataset.pdfTitle) embed!.title = button.dataset.pdfTitle;
+				const pressed = button.dataset.cvLanguage === pdfLang;
+				button.setAttribute("aria-pressed", String(pressed));
+				// The title follows the selection, so the embed announces the CV that is
+				// actually shown and not whichever button the loop ended on.
+				if (pressed && button.dataset.pdfTitle) embed!.title = button.dataset.pdfTitle;
 			}
 			for (const action of actions) action.classList.toggle("hidden", action.dataset.cvLang !== pdfLang);
 		}
