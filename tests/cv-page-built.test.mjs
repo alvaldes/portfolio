@@ -38,18 +38,22 @@ describe("/cv, the built page", { skip }, () => {
 		}
 	});
 
-	it("lays the iframe on a paper frame and keeps it off mobile (S28)", () => {
+	it("previews the page as an image, never as an embedded viewer (S28)", () => {
 		const html = read(page("en"));
 
-		assert.match(html, /aspect-\[8\.5\/11\]/);
-		assert.match(html, /max-w-\[760px\]/);
+		// The browser's PDF viewer drew its own toolbar and a dark letterbox inside the
+		// sheet, which no CSS reaches, so the preview is the rendered page.
+		assert.doesNotMatch(html, /<iframe[^>]*data-cv-embed/);
 		assert.doesNotMatch(html, /h-\[75vh\]/);
-		// The lazy attribute keeps the PDF off the wire where the frame is hidden.
-		assert.match(html, /<iframe[^>]*\bloading="lazy"[^>]*>/);
 
-		const thumbnails = [...html.matchAll(/<a\b[^>]*>\s*<img[^>]*page1\.png[^>]*>/g)].map((m) => m[0]);
-		assert.equal(thumbnails.length, 2, "one page-1 image per language");
-		for (const thumbnail of thumbnails) assert.match(thumbnail, /md:hidden/);
+		const previews = [...html.matchAll(/<a\b[^>]*>\s*<img[^>]*page1\.png[^>]*>/g)].map((m) => m[0]);
+		assert.equal(previews.length, 2, "one page-1 image per language");
+		for (const preview of previews) {
+			assert.match(preview, /href="\/cv\/Angel-Valdes-CV-[A-Z]{2}\.pdf"/, "the preview links to its PDF");
+			assert.match(preview, /max-w-\[760px\]/, "the sheet keeps its width cap");
+			assert.match(preview, /loading="lazy"/);
+			assert.match(preview, /alt="[^"]+"/, "the preview image needs alt text");
+		}
 	});
 
 	it("reports the size of the selected file, not of the page language (S30)", () => {

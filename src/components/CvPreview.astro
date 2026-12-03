@@ -18,11 +18,6 @@ const cvLanguages = [
 type CvLang = (typeof cvLanguages)[number]["id"];
 
 const pdf = (id: CvLang) => `/cv/Angel-Valdes-CV-${id.toUpperCase()}.pdf`;
-// The embedded viewer, and only it, asks the browser's PDF plugin to fit the page
-// to the width and to drop its own toolbar, so the sheet fills the paper frame
-// instead of sitting in a dark viewer box. Browsers that ignore these hints fall
-// back to their default viewer, which is what the frame already assumed.
-const PDF_VIEW = "#view=Fit&zoom=page-fit&toolbar=0&navpanes=0";
 
 // S30: the file size is read from the PDF on disk, never copied into copy.
 // The module lives in src/components under `astro dev`, but in a bundled
@@ -45,9 +40,6 @@ const pdfSizes = {
 	en: prettySize(statSync(pdfPath("en")).size),
 	es: prettySize(statSync(pdfPath("es")).size),
 } as const;
-const cvNames = { en: "English", es: "Español" } as const;
-
-// The chip class is repeated across the three header chips.
 const chip = "rounded-full bg-foreground/10 px-3 py-1 text-xs font-semibold text-foreground/80";
 // The tinted muted card every left-column block shares.
 const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
@@ -98,7 +90,6 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 					<button
 						type="button"
 						data-cv-language={id}
-						data-cv-title={`${t("cv.title")} · ${name}`}
 						aria-pressed={id === lang}
 						class="cursor-pointer rounded-full px-4 py-1.5 text-sm font-bold text-foreground/70 transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-primary"
 					>
@@ -161,11 +152,9 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 	</div>
 
 	<!--
-		The preview column. On desktop the PDF rides in an iframe laid out like a
-		sheet of paper (aspect-ratio 8.5 / 11, a white sheet with a thin ring and
-		a soft shadow — not a viewer box with h-[75vh]). Below md the iframe is
-		not rendered at all: the page-1 image links to the PDF instead, so the
-		"cannot show the PDF inline" fallback sentence only exists down there.
+		The preview column: the first page of the selected CV, as an image, in a paper
+		frame. It was an embedded PDF first, and the browser's viewer drew its own
+		toolbar and a dark letterbox inside the sheet, which no CSS can reach.
 	-->
 	<div class="flex flex-col gap-3 lg:col-start-2 lg:row-start-2 lg:row-span-3">
 		<div class="mx-auto flex w-full max-w-[760px] items-center justify-between gap-3 text-sm">
@@ -185,16 +174,6 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 			))}
 		</div>
 
-		<!--
-			A letter page inside a column that wide is taller than the fold, and the design
-			lets the sheet run past it; what must not happen is the page itself being cut,
-			which is why the viewer is asked to fit the whole page (PDF_VIEW above).
-		-->
-		<div class="mx-auto aspect-[8.5/11] w-full max-w-[760px] rounded-lg bg-white p-2 shadow-lg ring-1 ring-foreground/10 max-md:hidden md:block">
-			<iframe data-cv-embed data-cv-view={PDF_VIEW} src={`${pdf(lang)}${PDF_VIEW}`} title={`${t("cv.title")} · ${cvNames[lang]}`} loading="lazy" class="size-full rounded-md bg-white"></iframe>
-		</div>
-
-		<p class="mx-auto max-w-[760px] text-sm text-foreground/70 md:hidden">{t("cv.previewFallback")}</p>
 		{
 			cvLanguages.map(({ id, name }) => (
 				<a
@@ -203,7 +182,8 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 					href={pdf(id)}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="mx-auto block w-full max-w-[420px] md:hidden"
+					aria-label={`${t("cv.openFull")} · ${name}`}
+					class="mx-auto block w-full max-w-[760px] rounded-lg bg-white p-2 shadow-lg ring-1 ring-foreground/10 focus-visible:outline-2 focus-visible:outline-primary"
 				>
 					<img
 						src={`/cv/Angel-Valdes-CV-${id.toUpperCase()}-page1.png`}
@@ -211,9 +191,8 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 						loading="lazy"
 						width={935}
 						height={1210}
-						class="w-full rounded-lg bg-white ring-1 ring-foreground/10"
+						class="w-full rounded-md"
 					/>
-					<span class="mt-2 block text-center text-xs text-foreground/60">{t("cv.tapOpen")}</span>
 				</a>
 			))
 		}
@@ -293,7 +272,6 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 	// GoToTop; no framework island. Scoped per instance so the Astro-deduped
 	// bundle never binds twice.
 	document.querySelectorAll<HTMLElement>("[data-cv-preview]").forEach((root) => {
-		const embed = root.querySelector<HTMLIFrameElement>("[data-cv-embed]");
 		const buttons = root.querySelectorAll<HTMLButtonElement>("[data-cv-language]");
 		// Every element bound to one CV language: the card actions, the sticky-bar
 		// actions, the meta-bar pieces and the page-1 image link.
@@ -307,16 +285,7 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 		function select(pdfLang: string) {
 			selected = pdfLang;
 			for (const button of buttons) {
-				const pressed = button.dataset.cvLanguage === pdfLang;
-				button.setAttribute("aria-pressed", String(pressed));
-				// The title follows the selection, so the embed announces the CV that is
-				// actually shown and not whichever button the loop ended on.
-				if (pressed && embed && button.dataset.cvTitle) embed.title = button.dataset.cvTitle;
-			}
-			if (embed) {
-				// Keep the viewer hints on the new PDF, so the frame does not jump back to
-				// the browser's default toolbar on the first switch.
-				embed.src = `/cv/Angel-Valdes-CV-${pdfLang.toUpperCase()}.pdf${embed.dataset.cvView ?? ""}`;
+				button.setAttribute("aria-pressed", String(button.dataset.cvLanguage === pdfLang));
 			}
 			// The HTML hidden attribute, not a `hidden` class: in Tailwind v4 the
 			// display utility would beat the class and both pairs would show (S27).
