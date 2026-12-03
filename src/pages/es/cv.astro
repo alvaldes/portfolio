@@ -1,0 +1,11 @@
+---
+import CvPreview from "../../components/CvPreview.astro";
+import { useTranslations } from "../../i18n/utils";
+import Layout from "../../layouts/Layout.astro";
+
+const t = useTranslations("es");
+---
+
+<Layout title={`${t("cv.title")} | ${t("site.title")}`} description={t("cv.description")}>
+	<CvPreview />
+</Layout>

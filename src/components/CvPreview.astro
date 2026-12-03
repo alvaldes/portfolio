@@ -1,0 +1,120 @@
+---
+import { getLangFromUrl, useTranslations } from "../i18n/utils";
+import Section from "./Section.astro";
+
+// The site language decides which CV shows by default; the visitor can still
+// pick the other one below, independently of the page language.
+const lang = getLangFromUrl(Astro.url);
+const defaultCvLang = lang.toUpperCase();
+const t = useTranslations(lang);
+
+const cvLanguages = [
+	{ id: "en", label: "EN" },
+	{ id: "es", label: "ES" },
+] as const;
+
+const pdf = (id: (typeof cvLanguages)[number]["id"]) => `/cv/Angel-Valdes-CV-${id.toUpperCase()}.pdf`;
+---
+
+<Section id="cv" class="mx-auto flex flex-col gap-6 py-4" data-cv-preview>
+	<h1 class="text-2xl font-bold md:text-3xl">{t("cv.headline")}</h1>
+
+	<!--
+		CV language selector: real buttons with aria-pressed, so the selection is
+		announced to screen readers instead of only being coloured. Works without
+		JavaScript too: the default render already matches aria-pressed.
+	-->
+	<div class="flex flex-wrap items-center gap-3">
+		<span id="cv-language-label" class="text-sm text-foreground/80">{t("cv.language")}</span>
+		<div class="flex gap-1 rounded-xl bg-foreground/10 p-1" role="group" aria-labelledby="cv-language-label">
+			{
+				cvLanguages.map(({ id, label }) => (
+					<button
+						type="button"
+						data-cv-language={id}
+						data-pdf-title={`${t("cv.title")} · ${label}`}
+						aria-pressed={id === lang.toLowerCase()}
+						class="cursor-pointer rounded-lg px-3 py-1 text-sm font-bold transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-primary"
+					>
+						{label}
+					</button>
+				))
+			}
+		</div>
+	</div>
+
+	<!--
+		Both language pairs are in the DOM and reachable with JavaScript disabled:
+		download (with the required download attribute) and "open in a new tab",
+		per CV. The inline script only hides the pair that is not selected.
+	-->
+	<div class="flex flex-wrap items-center gap-3">
+		{
+			cvLanguages.map(({ id }) => (
+				<>
+					<a
+						href={pdf(id)}
+						download={`Angel-Valdes-CV-${id.toUpperCase()}.pdf`}
+						class:list={[
+							"inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary",
+							id !== lang.toLowerCase() && "hidden",
+						]}
+						data-cv-lang={id}
+					>
+						{t("cv.download")}
+					</a>
+					<a
+						href={pdf(id)}
+						target="_blank"
+						rel="noopener noreferrer"
+						class:list={[
+							"inline-flex items-center gap-2 rounded-xl bg-secondary/10 px-5 py-2.5 font-bold text-secondary hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-primary",
+							id !== lang.toLowerCase() && "hidden",
+						]}
+						data-cv-lang={id}
+					>
+						{t("cv.openInTab")}
+					</a>
+				</>
+			))
+		}
+	</div>
+
+	<!--
+		iOS and small screens cannot render embedded PDFs, so this hint is a
+		first-class element next to the links above, not an onerror-only fallback.
+	-->
+	<p class="text-sm text-foreground/70">{t("cv.previewFallback")}</p>
+
+	<iframe
+		data-cv-embed
+		src={pdf(lang === "es" ? "es" : "en")}
+		title={`${t("cv.title")} · ${defaultCvLang}`}
+		class="w-full max-w-3xl h-[75vh] min-h-96 rounded-xl bg-white ring-1 ring-foreground/10"
+	></iframe>
+</Section>
+
+<script>
+	// Small inline script driven by data attributes, like LangSwitcher and
+	// GoToTop; no framework island. Scoped per instance so the Astro-deduped
+	// bundle never binds twice.
+	document.querySelectorAll<HTMLElement>("[data-cv-preview]").forEach((root) => {
+		const embed = root.querySelector<HTMLIFrameElement>("[data-cv-embed]");
+		const buttons = root.querySelectorAll<HTMLButtonElement>("[data-cv-language]");
+		const actions = root.querySelectorAll<HTMLAnchorElement>("[data-cv-lang]");
+		if (!embed || buttons.length === 0) return;
+
+		function select(pdfLang: string) {
+			embed!.src = `/cv/Angel-Valdes-CV-${pdfLang.toUpperCase()}.pdf`;
+			for (const button of buttons) {
+				button.setAttribute("aria-pressed", String(button.dataset.cvLanguage === pdfLang));
+				if (button.dataset.pdfTitle) embed!.title = button.dataset.pdfTitle;
+			}
+			for (const action of actions) action.classList.toggle("hidden", action.dataset.cvLang !== pdfLang);
+		}
+
+		for (const button of buttons) {
+			button.addEventListener("click", () => select(button.dataset.cvLanguage ?? "en"));
+		}
+	});
+</script>

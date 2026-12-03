@@ -43,7 +43,7 @@ const { home } = getDictionary(lang);
 				<h2 class="text-sm sm:text-lg">{home.description}</h2>
 			</div>
 			<div class="grid-socials flex items-center justify-center sm:mt-4 sm:items-start sm:justify-start">
-				<Socials withEmail cvUrl={home.cv_url} />
+				<Socials withEmail cvUrl={getLocalizedPathname(home.cv_url, lang)} />
 			</div>
 			<div class="grid-portrait flex shrink-0 justify-center">
 				<!-- The blob box is 1.5x the photo so the shape shows the same margin at every size. -->

@@ -34,7 +34,7 @@ const columnClass = "flex justify-center gap-4 pl-4 text-xs sm:flex-col sm:justi
 					<span class="ml-1">{t("nav.source")}</span>
 				</a>
 			</div>
-			<Socials cvUrl={home.cv_url} />
+			<Socials cvUrl={getLocalizedPathname(home.cv_url, lang)} />
 			<div class:list={[columnClass, isHome ? "mt-6 sm:mt-4" : "mt-3 sm:mt-3"]}>
 				<BuyMeACoffee />
 			</div>
