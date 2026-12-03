@@ -37,6 +37,7 @@ Delivery: local commits only; push, PR and GitHub-side mutations stay user-owned
 - T4 S12-S19, S22 writer — sitemap, robots, JSON-LD, icons, llms.txt. commit: f220d4d
 - T5 S20 inline — OG card regeneration. commit: e7910f5
 - T6 S23 inline — GitHub profile README, `alvaldes/alvaldes` branch `feat/applied-ai-positioning`. commit: 18dbae7
+- T7 review follow-ups inline — hero badge removal (2eea17f) and the three real advisories: llms.txt derived from the collections, the apple-touch-icon shape guard, the wider retired-reference sweep (1e7c78a).
 
 ## Slices
 
@@ -45,8 +46,10 @@ reported by the slice counter (715 authored lines across both).
 
 - Slice 1, `feat/applied-ai-repositioning`, 306 authored lines, closes the copy and
   the Works restructure: 1f3a6e5, 9ab0884.
-- Slice 2, `feat/applied-ai-repositioning-cv-seo`, based on slice 1, 409 authored
-  lines: f6bfa93, f220d4d, e7910f5, plus this document update.
+- Slice 2, `feat/applied-ai-repositioning-cv-seo`, based on slice 1: f6bfa93, f220d4d,
+  e7910f5, 50e149e, 42942ca, plus T7 (2eea17f, 1e7c78a) and the document updates.
+  Slice 2 is the larger of the two; if the reviewer wants the ~400-line ceiling
+  honoured, T7 splits cleanly into its own third slice.
 
 Delivery shape when publishing (user-owned): two chained PRs, slice 2 based on
 slice 1, or one PR if the reviewer prefers to read it whole.
@@ -60,3 +63,4 @@ slice 1, or one PR if the reviewer prefers to read it whole.
 - L5 (2026-12-03): the hero still shows the "Since 2016" badge (`home.experience`). Only the OG card was in scope for that decision, so the hero badge was left untouched and is reported as an open question.
 - L6 (2026-12-03): native review `review-679bb80cddfe3e6f` closed approved (authority burned, lenses risk/readability/reliability, 3 reviewer runs). Eight advisory findings, none blocking. R2-001/R3-001 (the CV embed title always announced the last button) was a real defect and is fixed in 42942ca. Left open on purpose: `llms.txt` is hand-written and can drift from `projects.json` (R2-004) - it should be generated from the collection; the retired-reference test only walks `src` and `public` (R3-004).
 - L7 (2026-12-03): not done, user-owned: push of both repositories, the GitHub profile bio (`gh api users/alvaldes` still reads "Software Engineer"), the repo descriptions/topics, Search Console verification and the LinkedIn Post Inspector refresh.
+- L8 (2026-12-03): the four advisories left open were triaged after the user asked for them to be closed. Fixed: R2-004 (`llms.txt` is now generated from the collections by `src/lib/llms.ts` and served by `src/pages/llms.txt.ts`; `public/llms.txt` deleted so it cannot shadow the route), R3-003 (`scripts/apple-touch-icon.mjs` fails on any non-`<path>` shape), R3-004 (the retired-project sweep now covers `src`, `public`, `scripts`, `tests` and the root config files), R2-002 (the impossible `?? "en"` default is gone). R3-002 was not a defect: `EN`/`ES` are language codes and read the same in both locales. The hero badge was removed and `home.experience` deleted from both locales, since nothing else read it.
