@@ -22,7 +22,7 @@ const pdf = (id: CvLang) => `/cv/Angel-Valdes-CV-${id.toUpperCase()}.pdf`;
 // to the width and to drop its own toolbar, so the sheet fills the paper frame
 // instead of sitting in a dark viewer box. Browsers that ignore these hints fall
 // back to their default viewer, which is what the frame already assumed.
-const PDF_VIEW = "#view=FitH&toolbar=0&navpanes=0";
+const PDF_VIEW = "#view=Fit&zoom=page-fit&toolbar=0&navpanes=0";
 
 // S30: the file size is read from the PDF on disk, never copied into copy.
 // The module lives in src/components under `astro dev`, but in a bundled
@@ -185,7 +185,12 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 			))}
 		</div>
 
-		<div class="mx-auto aspect-[8.5/11] w-full max-w-[760px] rounded-lg bg-white p-3 shadow-lg ring-1 ring-foreground/10 max-md:hidden md:block">
+		<!--
+			A letter page inside a column that wide is taller than the fold, and the design
+			lets the sheet run past it; what must not happen is the page itself being cut,
+			which is why the viewer is asked to fit the whole page (PDF_VIEW above).
+		-->
+		<div class="mx-auto aspect-[8.5/11] w-full max-w-[760px] rounded-lg bg-white p-2 shadow-lg ring-1 ring-foreground/10 max-md:hidden md:block">
 			<iframe data-cv-embed data-cv-view={PDF_VIEW} src={`${pdf(lang)}${PDF_VIEW}`} title={`${t("cv.title")} · ${cvNames[lang]}`} loading="lazy" class="size-full rounded-md bg-white"></iframe>
 		</div>
 
@@ -236,17 +241,17 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 	<nav class={`${card} flex flex-col gap-3 lg:col-start-1`} aria-label={t("cv.nextSteps")}>
 		<a
 			href="mailto:alvaldes.dev@gmail.com"
-			class="flex items-center justify-between gap-2 rounded-xl bg-primary px-5 py-2.5 text-center font-bold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary"
+			class="flex items-center justify-between gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm text-center font-bold whitespace-nowrap text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary"
 		>
-			{t("cv.nextHire")}
-			<span aria-hidden="true">→</span>
+			<span class="truncate">{t("cv.nextHire")}</span>
+			<span aria-hidden="true" class="shrink-0">→</span>
 		</a>
 		<a
 			href={getLocalizedPathname("/works", lang)}
-			class="flex items-center justify-between gap-2 rounded-xl bg-secondary/10 px-5 py-2.5 text-center font-bold text-secondary hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-primary"
+			class="flex items-center justify-between gap-2 rounded-xl bg-secondary/10 px-4 py-2.5 text-sm text-center font-bold whitespace-nowrap text-secondary hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-primary"
 		>
-			{t("cv.nextWorks")}
-			<span aria-hidden="true">→</span>
+			<span class="truncate">{t("cv.nextWorks")}</span>
+			<span aria-hidden="true" class="shrink-0">→</span>
 		</a>
 	</nav>
 
