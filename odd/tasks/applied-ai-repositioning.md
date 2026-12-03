@@ -36,7 +36,7 @@ Delivery: local commits only; push, PR and GitHub-side mutations stay user-owned
 - T3 S9-S11 writer — CV page, PDFs, buttons. commit: f6bfa93
 - T4 S12-S19, S22 writer — sitemap, robots, JSON-LD, icons, llms.txt. commit: f220d4d
 - T5 S20 inline — OG card regeneration. commit: e7910f5
-- T6 S23 inline — GitHub profile README (`alvaldes/alvaldes`, separate repo).
+- T6 S23 inline — GitHub profile README, `alvaldes/alvaldes` branch `feat/applied-ai-positioning`. commit: 18dbae7
 
 ## Slices
 
@@ -58,3 +58,5 @@ slice 1, or one PR if the reviewer prefers to read it whole.
 - L3 (2026-12-03): base branch `main` at 0890862 (merge `feat/velo-launch-post`); only untracked file is `biome.json`. LinkedIn source copy in `Mi plan/05-linkedin.md` sections "1. Titular", "2. Acerca de", "3. Experiencia", "4. Aptitudes".
 - L4 (2026-12-03): verified against the production build (34 sitemap URLs, 2 JSON-LD blocks on work pages and posts, 1 elsewhere, JPEG `og:image` per work). Work-page `og:image` was first emitted as WebP; corrected to JPEG through `getImage`, the same rule `src/lib/rss.ts` already states for feeds, because the networks this change targets do not accept WebP previews.
 - L5 (2026-12-03): the hero still shows the "Since 2016" badge (`home.experience`). Only the OG card was in scope for that decision, so the hero badge was left untouched and is reported as an open question.
+- L6 (2026-12-03): native review `review-679bb80cddfe3e6f` closed approved (authority burned, lenses risk/readability/reliability, 3 reviewer runs). Eight advisory findings, none blocking. R2-001/R3-001 (the CV embed title always announced the last button) was a real defect and is fixed in 42942ca. Left open on purpose: `llms.txt` is hand-written and can drift from `projects.json` (R2-004) - it should be generated from the collection; the retired-reference test only walks `src` and `public` (R3-004).
+- L7 (2026-12-03): not done, user-owned: push of both repositories, the GitHub profile bio (`gh api users/alvaldes` still reads "Software Engineer"), the repo descriptions/topics, Search Console verification and the LinkedIn Post Inspector refresh.
