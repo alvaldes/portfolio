@@ -13,18 +13,18 @@
 		"switch-language": "Read in English"
 	},
 	"home": {
-		"banner": "¡Hola, soy ingeniero de software y vivo en México!",
+		"banner": "¡Hola, soy Applied AI Engineer y vivo en México!",
 		"experience": "Desde 2016",
 		"name": "Angel L. Valdés",
-		"description": "Ingeniero de Software · Angular, React y Spring Boot",
+		"description": "Applied AI Engineer · LLMs, agentes y evals",
 		"bio": "Biografía",
-		"resume": "Desarrollé y mantuve Lurraldebus y LurTicket, apps de transporte público del País Vasco (España), con Angular y Spring Boot. Soy ingeniero de software full-stack: frontend con pasión por el UX/UI, backend y bases de datos. Programo desde 2016 y tengo casi 3 años de experiencia profesional con Angular, React y Spring Boot. Actualmente curso una Maestría en Ingeniería de Software, donde investigo cómo los LLMs pueden automatizar la ingeniería de requisitos, e integro IA en productos cuando aporta valor real. Descubre mi trabajo más reciente en ",
+		"resume": "A muchas empresas todavía les queda trabajo manual: crear documentos, ordenar solicitudes, copiar datos. Construyo herramientas con LLMs que les sacan ese trabajo de encima, y mido si de verdad funcionan. Soy ingeniero full-stack metido de lleno en la IA aplicada: durante casi dos años trabajé en remoto desde La Habana para una empresa de Madrid, construyendo el sistema de gestión de taquillas detrás de Lurraldebus, la red de buses interurbanos de Gipuzkoa (España), con Angular y Spring Boot. Hoy automatizo procesos de negocio con LLMs — salidas estructuradas, agentes, tool calling, búsqueda vectorial —, hago que esa salida sea confiable con sets de evaluación y LLM-as-a-judge, y lo llevo a producción sobre una base full-stack sólida: Python/FastAPI, TypeScript, Angular y React. Mi tesis de maestría convierte historias de usuario en lenguaje natural en tareas Kanban estructuradas usando varios proveedores de LLM. También me gusta enseñar y me importan los detalles que evitan que un producto se rompa. Descubre mi trabajo más reciente en ",
 		"currentProject": {
 			"label": "storico",
 			"url": "/works/storico"
 		},
 		"cta": "Ver mis trabajos",
-		"cv_url": "https://drive.google.com/file/d/1cd6pyAceOjnHdsVBi9efrO5dFfUilqV_/view?usp=sharing",
+		"cv_url": "/cv",
 		"timeline": [
 			{
 				"date": "Sep-2024 al Presente",
@@ -35,13 +35,13 @@
 			{
 				"date": "Dic-2022 a Sep-2024",
 				"title": "GENTALIA.SA",
-				"description": "Como Desarrollador Full-Stack, desarrollé y mantuve apps de transporte público para el País Vasco (España) con Angular y Spring Boot: Lurraldebus, con tiempos de llegada en tiempo real y planificación de rutas entre municipios, y LurTicket, para la compra de boletos móviles en rutas de larga distancia.",
+				"description": "Madrid, España · remoto desde La Habana. Como Desarrollador Full-Stack, desarrollé y mantuve el sistema de gestión de taquillas detrás de Lurraldebus y LurTicket, apps de transporte público del País Vasco: tiempos de llegada en tiempo real y planificación de rutas entre municipios, y compra de boletos móviles en rutas de larga distancia, con Angular y Spring Boot.",
 				"icon": "briefcase"
 			},
 			{
-				"date": "Ene-2022 a Nov-2022",
+				"date": "Ene-2022 a Sep-2024",
 				"title": "Universidad CUJAE",
-				"description": "Como Desarrollador Web Full-Stack en la Dirección de Servicios de las TIC (DISERTIC) de la Universidad Tecnológica de La Habana José Antonio Echeverría (CUJAE), desarrollé sitios web a medida con React y Spring Boot y formé a nuevos miembros del equipo.",
+				"description": "Pasantía, medio tiempo. Como Desarrollador Web Full-Stack en la Dirección de Servicios de las TIC (DISERTIC) de la Universidad Tecnológica de La Habana José Antonio Echeverría (CUJAE), desarrollé sitios web a medida con React y Spring Boot y formé a nuevos miembros del equipo.",
 				"icon": "buildingLibrary"
 			},
 			{
@@ -54,10 +54,12 @@
 	},
 	"works": {
 		"title": "Proyectos",
+		"description": "Herramientas LLM, evals y herramientas de desarrollo de Angel L. Valdés",
 		"more": "Ver Detalles",
 		"categories": {
+			"ai": "Productos de IA",
 			"macos": "Apps para macOS",
-			"terminal": "Terminal y herramientas de IA",
+			"terminal": "Terminal",
 			"web": "Web y móvil"
 		},
 		"goToWeb": "ir al Sitio",
@@ -80,7 +82,7 @@
 		"toc": "En este post"
 	},
 	"footer": {
-		"contact_me": "¿Buscas un ingeniero de software? Escríbeme 🧑‍💻",
+		"contact_me": "¿Buscas un AI engineer? Escríbeme 🧑‍💻",
 		"response_time": "Respondo en menos de 48 h.",
 		"to": "a:",
 		"mail": "alvaldes.dev@gmail.com",
@@ -101,10 +103,19 @@
 		"home": "Volver al inicio",
 		"works": "Ver mis trabajos"
 	},
+	"cv": {
+		"title": "Currículum",
+		"headline": "Currículum",
+		"description": "CV de una página de Angel L. Valdés, Applied AI Engineer: LLMs, agentes y evals sobre una base full-stack.",
+		"language": "Idioma del CV",
+		"download": "Descargar PDF",
+		"openInTab": "Abrir en una pestaña nueva",
+		"previewFallback": "Tu navegador no puede mostrar el PDF aquí. Usa el botón de descarga o ábrelo en una pestaña nueva."
+	},
 	"site": {
-		"title": "Angel L. Valdés",
-		"description": "Ingeniero de software full-stack en México: Angular, React y Spring Boot. Investigo cómo los LLMs pueden automatizar la ingeniería de requisitos.",
-		"jobTitle": "Ingeniero de Software"
+		"title": "Angel L. Valdés · Applied AI Engineer",
+		"description": "Applied AI Engineer en México. Automatizo procesos de negocio con LLMs, agentes y evals, sobre una base full-stack: Python/FastAPI, TypeScript, Angular/React.",
+		"jobTitle": "Applied AI Engineer"
 	},
 	"copy-right": "Todos los Derechos Reservados."
 }
