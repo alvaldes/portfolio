@@ -1,5 +1,6 @@
 Objective: align `alvaldes.dev` and `github.com/alvaldes` with the "Applied AI Engineer" positioning already live on LinkedIn.
-Branch: `feat/applied-ai-repositioning` (portfolio). Source plan: `Mi plan/05b-portfolio.md`.
+Branch: slice 1 `feat/applied-ai-repositioning` (copy, works), slice 2 `feat/applied-ai-repositioning-cv-seo` on top of it (CV, SEO, OG).
+Source plan: `Mi plan/05b-portfolio.md`.
 Delivery: local commits only; push, PR and GitHub-side mutations stay user-owned.
 
 ## Specs
@@ -8,7 +9,7 @@ Delivery: local commits only; push, PR and GitHub-side mutations stay user-owned
 - S2: `site.description` (en): "Applied AI Engineer in Mexico. I automate business processes with LLMs, agents and evals, on a full-stack base: Python/FastAPI, TypeScript, Angular/React." (es): "Applied AI Engineer en México. Automatizo procesos de negocio con LLMs, agentes y evals, sobre una base full-stack: Python/FastAPI, TypeScript, Angular/React."
 - S3: `site.jobTitle` becomes `Applied AI Engineer` in both languages, matching LinkedIn (feeds JSON-LD, the OG alt and the OG card role).
 - S4: Hero banner (en) "Hello, I'm an Applied AI Engineer based in Mexico!" (es) "¡Hola, soy Applied AI Engineer y vivo en México!"; hero description (en) "Applied AI Engineer · LLMs, Agents & Evals" (es) "Applied AI Engineer · LLMs, agentes y evals".
-- S5: Biography rewritten from the LinkedIn "Acerca de", in the order problem → what I build → GENTALIA → Storico, keeping the existing contract where `home.resume` ends with "…on " and `Home.astro` appends the localized `storico` link plus a period. Footer CTA: (en) "Looking for an AI engineer? Let's talk 🧑‍💻" (es) "¿Buscás un AI engineer? Escribime 🧑‍💻".
+- S5: Biography rewritten from the LinkedIn "Acerca de", in the order problem → what I build → GENTALIA → Storico, keeping the existing contract where `home.resume` ends with "…on " and `Home.astro` appends the localized `storico` link plus a period. Footer CTA: (en) "Looking for an AI engineer? Let's talk 🧑‍💻" (es) "¿Buscas un AI engineer? Escríbeme 🧑‍💻".
 - S6: Works gains an `ai` category rendered first: Storico → LocalLLM-DataForge → launch-skills → csv2trello, then macOS (JUMP, Netty) and terminal (velo). Label (en) "AI Products" (es) "Productos de IA"; the `terminal` label loses the now-misplaced AI wording.
 - S7: csv2trello copy states "55 tests" and "12,334+ real tasks" in both languages.
 - S8: Timeline CUJAE becomes "Jan-2022 to Sep-2024" (es "Ene-2022 a Sep-2024") with the role marked as an internship, part-time (es "Pasantía, medio tiempo"), matching the CV and LinkedIn; GENTALIA gains "Madrid · remote from Havana" (es "Madrid · remoto desde La Habana") and keeps the ticket-office system (LurTicket).
@@ -30,15 +31,30 @@ Delivery: local commits only; push, PR and GitHub-side mutations stay user-owned
 
 ## Tasks
 
-- T1 S1-S5, S8 inline — i18n copy, timeline, OG badge. commit: 2e6d1c4
-- T2 S6-S7, S21 inline — AI category, project order, csv2trello copy, removals. commit: 2e6d1c4
-- T3 S9-S11 writer — CV page, PDFs, buttons. commit: -
-- T4 S12-S19, S22 writer — sitemap, robots, JSON-LD, icons, llms.txt. commit: -
-- T5 S20 inline — OG card regeneration. commit: -
-- T6 S23 inline — GitHub profile README. commit: -
+- T1 S1-S5, S8 inline — i18n copy, timeline, footer CTA. commit: 1f3a6e5
+- T2 S6-S7, S18 (schema), S21 inline — AI category, project order, csv2trello copy, removals. commit: 9ab0884
+- T3 S9-S11 writer — CV page, PDFs, buttons. commit: f6bfa93
+- T4 S12-S19, S22 writer — sitemap, robots, JSON-LD, icons, llms.txt. commit: f220d4d
+- T5 S20 inline — OG card regeneration. commit: e7910f5
+- T6 S23 inline — GitHub profile README (`alvaldes/alvaldes`, separate repo).
+
+## Slices
+
+Review slices of about 400 authored lines; the branch was split at the boundary
+reported by the slice counter (715 authored lines across both).
+
+- Slice 1, `feat/applied-ai-repositioning`, 306 authored lines, closes the copy and
+  the Works restructure: 1f3a6e5, 9ab0884.
+- Slice 2, `feat/applied-ai-repositioning-cv-seo`, based on slice 1, 409 authored
+  lines: f6bfa93, f220d4d, e7910f5, plus this document update.
+
+Delivery shape when publishing (user-owned): two chained PRs, slice 2 based on
+slice 1, or one PR if the reviewer prefers to read it whole.
 
 ## Log
 
 - L1 (2026-12-03): "Hay modificaciones y mejoras que hacer en el portfolio y en github.com/alvaldes dado a los acontecimientos de los cambios en linkedin. todo esta en /Users/alvaldes/Developer/local/Bootcamp con @noma2digitales/Mi plan/05b-portfolio.md"
 - L2 (2026-12-03) decisions taken with the user: Works gets a new `ai` category shown first; the OG "Since 2016" badge is removed rather than replaced; optional items `llms.txt` and `apple-touch-icon` are both in scope; scope ends at local commits — no push, no remote mutation.
 - L3 (2026-12-03): base branch `main` at 0890862 (merge `feat/velo-launch-post`); only untracked file is `biome.json`. LinkedIn source copy in `Mi plan/05-linkedin.md` sections "1. Titular", "2. Acerca de", "3. Experiencia", "4. Aptitudes".
+- L4 (2026-12-03): verified against the production build (34 sitemap URLs, 2 JSON-LD blocks on work pages and posts, 1 elsewhere, JPEG `og:image` per work). Work-page `og:image` was first emitted as WebP; corrected to JPEG through `getImage`, the same rule `src/lib/rss.ts` already states for feeds, because the networks this change targets do not accept WebP previews.
+- L5 (2026-12-03): the hero still shows the "Since 2016" badge (`home.experience`). Only the OG card was in scope for that decision, so the hero badge was left untouched and is reported as an open question.
