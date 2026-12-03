@@ -6,6 +6,6 @@ import Layout from "../../../layouts/Layout.astro";
 const t = useTranslations("es");
 ---
 
-<Layout title={`${t("works.title")} | ${t("site.title")}`}>
+<Layout title={`${t("works.title")} | ${t("site.title")}`} description={t("works.description")}>
 	<WorksList />
 </Layout>

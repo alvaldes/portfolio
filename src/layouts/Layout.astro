@@ -14,19 +14,49 @@ interface Props {
 	// Social preview image, as a path or URL; BaseHead has the default.
 	image?: string;
 	type?: "website" | "article";
+	// Structured data for the blog posts and work pages, forwarded to BaseHead.
+	// Blog post metadata, for the BlogPosting JSON-LD.
+	publishedTime?: Date;
+	modifiedTime?: Date;
+	// CreativeWork metadata, for the work page JSON-LD.
+	work?: {
+		name: string;
+		description: string;
+		url: string;
+		codeRepository?: string;
+		dateCreated: string;
+		applicationCategory: string;
+	};
 }
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const { title = t("site.title"), description = t("site.description"), image, type } = Astro.props;
+const {
+	title = t("site.title"),
+	description = t("site.description"),
+	image,
+	type,
+	publishedTime,
+	modifiedTime,
+	work,
+} = Astro.props;
 
 ---
 
 <!doctype html>
 <html lang={lang}>
 	<head>
-		<BaseHead lang={lang} title={title} description={description} image={image} type={type} />
+		<BaseHead
+			lang={lang}
+			title={title}
+			description={description}
+			image={image}
+			type={type}
+			publishedTime={publishedTime}
+			modifiedTime={modifiedTime}
+			work={work}
+		/>
 		<Analytics />
 		<SpeedInsights />
 	</head>

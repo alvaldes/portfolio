@@ -1,0 +1,31 @@
+# Angel L. Valdés — Applied AI Engineer
+
+Applied AI Engineer in Mexico. Angel L. Valdés automates business processes with LLMs, agents and evals, on a full-stack base: Python/FastAPI, TypeScript, Angular/React.
+
+## About
+
+Personal site: https://www.alvaldes.dev/ — "Hello, I'm an Applied AI Engineer based in Mexico!" The biography covers what he builds: LLM-powered tools that take manual document work, request sorting and data copying off companies' plates, and whether those tools actually work. Spanish version: https://www.alvaldes.dev/es/
+
+## Projects
+
+From https://www.alvaldes.dev/works/ (Spanish: https://www.alvaldes.dev/es/works/), AI products first:
+
+- Storico — LLM-powered tool that turns natural language user stories into structured Kanban tasks, built with FastAPI and local Ollama models: https://www.alvaldes.dev/works/storico/
+- LocalLLM-DataForge — a simplified Distilabel-inspired pipeline for synthetic dataset creation using pandas DataFrames and local Ollama models: https://www.alvaldes.dev/works/localllm-dataforge/
+- launch-skills — skills for AI coding agents that launch a new tool everywhere it belongs, and stop before every public action: https://www.alvaldes.dev/works/launch-skills/
+- csv2trello — interactive TUI and CLI tool that converts CSV into Trello boards: https://www.alvaldes.dev/works/csv2trello/
+- JUMP — keyboard-driven screen navigation for macOS: click anything on screen without touching the mouse: https://www.alvaldes.dev/works/jump/
+- Netty — macOS menu bar app that tells you at a glance whether you're really online, how good the connection is and how fast it is: https://www.alvaldes.dev/works/netty/
+- velo — a single-binary music player for your terminal that indexes your library, plays gaplessly and draws cover art: https://www.alvaldes.dev/works/velo/
+
+## Blog
+
+Articles about the tools he uses, how he builds his projects, and their launches: https://www.alvaldes.dev/blog/ (Spanish: https://www.alvaldes.dev/es/blog/). Includes "My AI dev stack" and launch write-ups such as introducing-jump, introducing-netty and introducing-velo.
+
+## CV
+
+One-page CV: https://www.alvaldes.dev/cv/ (Spanish: https://www.alvaldes.dev/es/cv/)
+
+## Contact
+
+Looking for an AI engineer? Email alvaldes.dev@gmail.com.
