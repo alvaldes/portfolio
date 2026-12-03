@@ -117,7 +117,9 @@ const pdf = (id: (typeof cvLanguages)[number]["id"]) => `/cv/Angel-Valdes-CV-${i
 		}
 
 		for (const button of buttons) {
-			button.addEventListener("click", () => select(button.dataset.cvLanguage ?? "en"));
+			const { cvLanguage } = button.dataset;
+			if (!cvLanguage) continue;
+			button.addEventListener("click", () => select(cvLanguage));
 		}
 	});
 </script>

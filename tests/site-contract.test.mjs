@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { buildLlmsTxt } from "../src/lib/llms.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), "utf8");
@@ -42,15 +43,23 @@ describe("the Works restructure", () => {
 			[],
 		);
 
+		// The whole repository, not just src/ and public/: an accidental re-reference in
+		// tests/ or a script is exactly the slip this guards. docs/, odd/ and README.md
+		// are prose and legitimately name the retired projects as past work.
+		const surfaces = ["src", "public", "scripts", "tests"];
+		const self = fileURLToPath(import.meta.url);
 		const files = [];
 		const walk = (dir) => {
 			for (const entry of readdirSync(dir)) {
 				const path = resolve(dir, entry);
 				if (statSync(path).isDirectory()) walk(path);
-				else if (/\.(astro|ts|json|css|txt|md|mjs)$/.test(entry)) files.push(path);
+				else if (path !== self && /\.(astro|ts|mts|json|css|txt|md|mjs|yml|yaml)$/.test(entry)) files.push(path);
 			}
 		};
-		for (const dir of ["src", "public"]) walk(resolve(root, dir));
+		for (const dir of surfaces) walk(resolve(root, dir));
+		for (const file of ["package.json", "astro.config.mjs", "tsconfig.json"]) {
+			if (existsSync(resolve(root, file))) files.push(resolve(root, file));
+		}
 
 		assert.deepEqual(
 			files.filter((file) => retired.some((id) => read(file).toLowerCase().includes(id))),
@@ -105,30 +114,52 @@ describe("what search engines read", () => {
 		assert.match(read("src/components/BaseHead.astro"), /rel="apple-touch-icon"[^>]*sizes="180x180"/);
 	});
 
-	it("lists only pages that exist in llms.txt", () => {
-		const llms = read("public/llms.txt");
+	it("derives llms.txt from the collections instead of a hand-written file", () => {
+		// A file in public/ would shadow the endpoint route and could drift from
+		// projects.json again, which is what R2-004 was about.
+		assert.ok(!existsSync(resolve(root, "public/llms.txt")), "public/llms.txt would shadow the endpoint");
+		assert.ok(existsSync(resolve(root, "src/pages/llms.txt.ts")));
+	});
 
-		assert.ok(llms.startsWith("# "));
-		assert.doesNotMatch(llms, /<\/?(div|p|a|span|ul|li)\b/);
+	it("lists the AI projects first and quotes each description verbatim", () => {
+		const dictionary = {
+			site: { title: "Angel L. Valdés · Applied AI Engineer", description: "Site description." },
+			about: { banner: "Banner" },
+			works: { description: "Works description.", aiCategoryLabel: "AI Products" },
+			blog: { description: "Blog description." },
+			cv: { description: "CV description." },
+			contact: { cta: "Contact CTA", email: "person@example.com" },
+		};
+		const urls = {
+			home: "https://e.dev/",
+			homeEs: "https://e.dev/es/",
+			works: "https://e.dev/works/",
+			worksEs: "https://e.dev/es/works/",
+			blog: "https://e.dev/blog/",
+			blogEs: "https://e.dev/es/blog/",
+			cv: "https://e.dev/cv/",
+			cvEs: "https://e.dev/es/cv/",
+		};
+		const projects = [
+			{ id: "app", title: "App", shortDescription: "A macOS app.", category: "macos" },
+			{ id: "llm", title: "LLM", shortDescription: "An LLM tool.", category: "ai" },
+		];
 
-		const paths = [...new Set([...llms.matchAll(/https:\/\/www\.alvaldes\.dev(\/[^\s)".,]*)?/g)].map((m) => m[1] ?? "/"))];
-		assert.ok(paths.length >= 10, `llms.txt lists ${paths.length} URLs`);
+		const text = buildLlmsTxt({
+			dictionary,
+			projects,
+			posts: [{ slug: "post", title: "Post", description: "A post." }],
+			urls,
+		});
 
-		const workIds = new Set(projects.map((project) => project.id));
-		const sections = ["/", "/es/", "/works/", "/es/works/", "/blog/", "/es/blog/", "/cv/", "/es/cv/"];
-
-		for (const path of paths) {
-			const work = path.match(/^(?:\/es)?\/works\/([^/]+)\/$/)?.[1];
-			if (work) {
-				assert.ok(workIds.has(work), `${path} has no project`);
-				continue;
-			}
-			const post = path.match(/^(?:\/es)?\/blog\/([^/]+)\/$/)?.[1];
-			if (post) {
-				assert.ok(existsSync(resolve(root, `src/content/blog/${post}/en.md`)), `${path} has no post`);
-				continue;
-			}
-			assert.ok(sections.includes(path), `${path} is not a known page`);
-		}
+		assert.ok(text.startsWith("# "));
+		assert.doesNotMatch(text, /<\/?(div|p|a|span|ul|li)\b/);
+		assert.ok(
+			text.indexOf("[LLM](https://e.dev/works/llm/)") < text.indexOf("[App](https://e.dev/works/app/)"),
+			"the AI project is listed before the macOS one",
+		);
+		assert.match(text, /: An LLM tool\./);
+		assert.match(text, /- \[Post\]\(https:\/\/e\.dev\/blog\/post\/\): A post\./);
+		assert.match(text, /person@example\.com/);
 	});
 });
