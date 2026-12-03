@@ -12,6 +12,9 @@ const projects = defineCollection({
 		// Section of the Works page the project is listed under.
 		category: z.enum(PROJECT_CATEGORIES),
 		title: z.string(),
+		// Keyword-bearing page-title alternative, shared by both languages (the
+		// product name plus a short English phrase).
+		seoTitle: z.string().optional(),
 		year: z.string(),
 		stack: z.string(),
 		platform: z.string(),

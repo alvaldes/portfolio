@@ -1,5 +1,5 @@
 // The sections of the Works page, in the order they are shown.
-export const PROJECT_CATEGORIES = ["macos", "terminal", "web"] as const;
+export const PROJECT_CATEGORIES = ["ai", "macos", "terminal", "web"] as const;
 
 export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
 
