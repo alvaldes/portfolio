@@ -16,7 +16,7 @@
 		"banner": "¡Hola, soy Applied AI Engineer y vivo en México!",
 		"name": "Angel L. Valdés",
 		"description": "Applied AI Engineer · LLMs, agentes y evals",
-		"bio": "Biografía",
+		"about": "Sobre mí",
 		"resume": "Muchas empresas todavía escriben documentos a mano, ordenan solicitudes a mano y copian datos a mano. Yo construyo las herramientas que hacen eso con LLMs y después reviso si el resultado sirve. Vengo del desarrollo full-stack: durante casi dos años trabajé en remoto desde La Habana para una empresa de Madrid, construyendo el sistema de taquillas detrás de Lurraldebus y LurTicket, las apps de transporte público del País Vasco, con Angular y Spring Boot. Hoy casi todo lo que escribo es Python y TypeScript. FastAPI en el servidor, React o Angular en el cliente, agentes y salidas estructuradas en el medio, más sets de evaluación y LLM-as-a-judge para distinguir una mejora real de una muestra con suerte. Mi tesis de maestría, Storico, toma una historia de usuario escrita en lenguaje normal y la convierte en tareas Kanban con varios proveedores de LLM. Me gusta enseñar y me importan los detalles pequeños que evitan que un producto se rompa. Descubre mi trabajo más reciente en ",
 		"currentProject": {
 			"label": "storico",

@@ -28,6 +28,7 @@ Delivery: local commits only; push, PR and GitHub-side mutations stay user-owned
 - S21: Flowmodoro, Web Tools and aterm disappear from `projects.json` and `src/content/works/<id>/`, with no leftover links.
 - S22: `public/llms.txt` summarises the site for AI search engines.
 - S23: `alvaldes/alvaldes` README stops calling itself a full-stack/Angular frontend engineer and links the CV page instead of Google Drive; the GitHub profile bio change is prepared but not applied (remote).
+- S24: The home section that carries the biography paragraph is titled "About" (es "Sobre mí"). It opens with a problem statement rather than a life story, it ends in a link to the Works page, and the chronology already lives in the timeline below, so "Biografía" promised a genre the section does not deliver.
 
 ## Tasks
 
@@ -39,6 +40,7 @@ Delivery: local commits only; push, PR and GitHub-side mutations stay user-owned
 - T6 S23 inline — GitHub profile README, `alvaldes/alvaldes` branch `feat/applied-ai-positioning`. commit: 18dbae7
 - T7 review follow-ups inline — hero badge removal (2eea17f) and the three real advisories: llms.txt derived from the collections, the apple-touch-icon shape guard, the wider retired-reference sweep (1e7c78a).
 - T8 follow-ups inline — csv2trello back to terminal, biography humanized, README of the profile aligned.
+- T9 S24 inline — the home section heading becomes "About" / "Sobre mí" and its key moves from `home.bio` to `home.about`, which nothing else read.
 
 ## Slices
 
@@ -66,3 +68,4 @@ slice 1, or one PR if the reviewer prefers to read it whole.
 - L7 (2026-12-03): not done, user-owned: push of both repositories, the GitHub profile bio (`gh api users/alvaldes` still reads "Software Engineer"), the repo descriptions/topics, Search Console verification and the LinkedIn Post Inspector refresh.
 - L8 (2026-12-03): the four advisories left open were triaged after the user asked for them to be closed. Fixed: R2-004 (`llms.txt` is now generated from the collections by `src/lib/llms.ts` and served by `src/pages/llms.txt.ts`; `public/llms.txt` deleted so it cannot shadow the route), R3-003 (`scripts/apple-touch-icon.mjs` fails on any non-`<path>` shape), R3-004 (the retired-project sweep now covers `src`, `public`, `scripts`, `tests` and the root config files), R2-002 (the impossible `?? "en"` default is gone). R3-002 was not a defect: `EN`/`ES` are language codes and read the same in both locales. The hero badge was removed and `home.experience` deleted from both locales, since nothing else read it.
 - L9 (2026-12-03) corrections from the author: "csv2trello no es un producto de IA es un producto de la terminal eso hay que corregirlo" - it moves back to terminal, and the AI section keeps Storico, LocalLLM-DataForge and launch-skills; "en la bibliografia se usa '—' que es commun en textos escritos con IA usa la skill humanizer para hacer el texto mas humano y que se vea escrito por mi" - the biography is rewritten with `prose-humanizer` and the same voice goes to the profile README; the LinkedIn "Acerca de" still carries the em dashes and is pending. Open question raised by the author: whether "Biografía"/"Biography" is still the right heading for a section that now opens with a problem statement rather than a life story.
+- L10 (2026-12-03) decision: the heading is renamed to "About" / "Sobre mí" (S24). The paragraph opens with a problem statement, ends in a link to the Works page, and the chronology already sits in the timeline, so "Biografía" promised a genre the section does not deliver. The locale key moves from `home.bio` to `home.about`, and the section anchor from `#bio` to `#about`; nothing linked either.

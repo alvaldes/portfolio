@@ -16,7 +16,7 @@
 		"banner": "Hello, I'm an Applied AI Engineer based in Mexico!",
 		"name": "Angel L. Valdés",
 		"description": "Applied AI Engineer · LLMs, Agents & Evals",
-		"bio": "Biography",
+		"about": "About",
 		"resume": "Plenty of companies still write documents by hand, sort requests by hand and copy data by hand. I build tools that do that with LLMs and then check whether the output is any good. I came to it from full-stack work: for almost two years I was fully remote from Havana for a company in Madrid, building the ticket office system behind Lurraldebus and LurTicket, the public transport apps for the Basque Country, in Angular and Spring Boot. Now most of my work is Python and TypeScript. FastAPI on the server, React or Angular on the client, agents and structured outputs in between, plus evaluation sets and LLM-as-a-judge so I can tell a real improvement from a lucky sample. My M.Sc. thesis, Storico, takes a user story written in plain language and turns it into Kanban tasks with several LLM providers. I like teaching, and I care about the small things that keep a product from breaking. Check out my latest work on ",
 		"currentProject": {
 			"label": "storico",
