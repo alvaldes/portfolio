@@ -20,11 +20,11 @@ describe("the Works restructure", () => {
 	it("leads with the AI category, in the agreed order", () => {
 		assert.deepEqual(
 			projects.map((project) => project.id),
-			["storico", "localllm-dataforge", "launch-skills", "csv2trello", "jump", "netty", "velo"],
+			["storico", "localllm-dataforge", "launch-skills", "jump", "netty", "velo", "csv2trello"],
 		);
 		assert.deepEqual(
 			projects.map((project) => project.category),
-			["ai", "ai", "ai", "ai", "macos", "macos", "terminal"],
+			["ai", "ai", "ai", "macos", "macos", "terminal", "terminal"],
 		);
 	});
 

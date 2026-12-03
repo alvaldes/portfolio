@@ -49,23 +49,8 @@
 		"thumbMockup": "thumbMockup.webp"
 	},
 	{
-		"id": "csv2trello",
-		"order": 4,
-		"category": "ai",
-		"title": "csv2trello",
-		"seoTitle": "csv2trello: CSV to Trello boards",
-		"year": "2026",
-		"sourceCode": "https://github.com/alvaldes/csv2trello",
-		"platform": "Terminal",
-		"active": 1,
-		"stack": "Python, Textual, Trello API",
-		"thumbCard": "thumbCard.webp",
-		"thumbFirst": "thumbFirst.webp",
-		"thumbMockup": "thumbMockup.webp"
-	},
-	{
 		"id": "jump",
-		"order": 5,
+		"order": 4,
 		"category": "macos",
 		"title": "JUMP",
 		"seoTitle": "JUMP: keyboard navigation for macOS",
@@ -81,7 +66,7 @@
 	},
 	{
 		"id": "netty",
-		"order": 6,
+		"order": 5,
 		"category": "macos",
 		"title": "Netty",
 		"seoTitle": "Netty: macOS internet status",
@@ -97,7 +82,7 @@
 	},
 	{
 		"id": "velo",
-		"order": 7,
+		"order": 6,
 		"category": "terminal",
 		"title": "velo",
 		"seoTitle": "velo: terminal music player in Rust",
@@ -109,6 +94,21 @@
 		"platform": "Terminal (macOS, Linux)",
 		"active": 1,
 		"stack": "Rust, Ratatui, Symphonia, cpal, SQLite",
+		"thumbCard": "thumbCard.webp",
+		"thumbFirst": "thumbFirst.webp",
+		"thumbMockup": "thumbMockup.webp"
+	},
+	{
+		"id": "csv2trello",
+		"order": 7,
+		"category": "terminal",
+		"title": "csv2trello",
+		"seoTitle": "csv2trello: CSV to Trello boards",
+		"year": "2026",
+		"sourceCode": "https://github.com/alvaldes/csv2trello",
+		"platform": "Terminal",
+		"active": 1,
+		"stack": "Python, Textual, Trello API",
 		"thumbCard": "thumbCard.webp",
 		"thumbFirst": "thumbFirst.webp",
 		"thumbMockup": "thumbMockup.webp"
