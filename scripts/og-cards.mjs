@@ -3,8 +3,8 @@
 // Usage: bun run og [light|dark] [outDir]
 // Needs Playwright's headless Chromium once: bunx playwright install chromium-headless-shell
 //
-// Name, role and years come from the locale files; the stack and tagline lines
-// are below. Colors and fonts mirror src/styles/global.css.
+// Name and role come from the locale files; the stack line is below.
+// Colors and fonts mirror src/styles/global.css.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -37,8 +37,8 @@ const THEMES = {
 
 // Kept short and large: link previews often shrink the card to a few hundred pixels.
 const LINES = {
-	es: { stack: "Angular · React · Spring Boot" },
-	en: { stack: "Angular · React · Spring Boot" },
+	es: { stack: "LLMs · Agentes · Evals" },
+	en: { stack: "LLMs · Agents · Evals" },
 };
 
 const colors = THEMES[theme];
@@ -68,7 +68,6 @@ body{background:${colors.background};color:${colors.foreground};font-family:"MPR
 .text{position:absolute;left:72px;top:0;bottom:0;width:720px;display:flex;flex-direction:column;justify-content:center}
 .brand{display:flex;align-items:center;gap:16px;font-weight:700;font-size:34px;margin-bottom:28px}
 .brand img{width:36px;height:43px}
-.badge{margin-left:8px;background:${colors.secondary};color:${colors.primaryForeground};font-weight:700;font-size:26px;padding:4px 14px;border-radius:12px;white-space:nowrap}
 h1{font-weight:700;font-size:92px;line-height:1.05;letter-spacing:-1.5px}
 .role{margin-top:18px;font-family:"Comfortaa",sans-serif;font-weight:700;font-size:58px;color:${colors.primary}}
 .stack{margin-top:22px;font-size:40px;font-weight:500}
@@ -78,7 +77,7 @@ h1{font-weight:700;font-size:92px;line-height:1.05;letter-spacing:-1.5px}
 </style></head><body>
 <div class="glow"></div>
 <div class="text">
-	<div class="brand"><img src="${file(`public/images/${colors.logo}`)}" alt="">${escape(domain)}<span class="badge">${escape(locale.home.experience)}</span></div>
+	<div class="brand"><img src="${file(`public/images/${colors.logo}`)}" alt="">${escape(domain)}</div>
 	<h1>${escape(locale.home.name)}</h1>
 	<div class="role">${escape(locale.site.jobTitle)}</div>
 	<div class="stack">${escape(stack)}</div>
