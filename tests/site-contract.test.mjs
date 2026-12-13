@@ -118,6 +118,14 @@ it("ships the page-1 previews and the script that regenerates them", () => {
 		assert.match(read("src/components/ResumePreview.astro"), /page1\.png/);
 	});
 
+	it("never cuts resume copy off with an ellipsis", () => {
+		// "See the projects behind this resume" was clipped to "…this res…": truncated
+		// text hides content, so every label on the page must show in full.
+		const preview = read("src/components/ResumePreview.astro");
+		const truncated = preview.split("\n").filter((line) => /\bclass=["{][^"}]*\btruncate\b/.test(line));
+		assert.deepEqual(truncated, [], "the resume page must not truncate its labels");
+	});
+
 	it("carries the real PDF size from disk", () => {
 		// S30: the size the page prints must come from statSync, not from copy.
 		const preview = read("src/components/ResumePreview.astro");
