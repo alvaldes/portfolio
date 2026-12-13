@@ -21,6 +21,10 @@
     { "source": "/en", "destination": "/", "permanent": true },
     { "source": "/en/", "destination": "/", "permanent": true },
     { "source": "/en/:path*/", "destination": "/:path*/", "permanent": true },
-    { "source": "/en/:path*", "destination": "/:path*", "permanent": true }
+    { "source": "/en/:path*", "destination": "/:path*", "permanent": true },
+    { "source": "/cv", "destination": "/resume/", "permanent": true },
+    { "source": "/cv/", "destination": "/resume/", "permanent": true },
+    { "source": "/es/cv", "destination": "/es/resume/", "permanent": true },
+    { "source": "/es/cv/", "destination": "/es/resume/", "permanent": true }
   ]
 }

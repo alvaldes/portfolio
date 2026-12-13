@@ -81,9 +81,20 @@ describe("the resume lives on the site", () => {
 	});
 
 	it("redirects the old /cv URLs, which are already shared, to the resume", () => {
-		const config = read("astro.config.mjs");
-		assert.match(config, /'\/cv':\s*'\/resume'/);
-		assert.match(config, /'\/es\/cv':\s*'\/es\/resume'/);
+		// Vercel matches a redirect source literally, so /cv/ (the form the site's own
+		// links used) needs its own rule next to /cv, like the /en rules.
+		const { redirects } = JSON.parse(read("vercel.json"));
+		for (const [source, destination] of [
+			["/cv", "/resume/"],
+			["/cv/", "/resume/"],
+			["/es/cv", "/es/resume/"],
+			["/es/cv/", "/es/resume/"],
+		]) {
+			const rule = redirects.find((redirect) => redirect.source === source);
+			assert.ok(rule, `no redirect for ${source}`);
+			assert.equal(rule.destination, destination);
+			assert.equal(rule.permanent, true, `${source} should redirect permanently`);
+		}
 		assert.ok(!existsSync(resolve(root, "src/pages/cv.astro")), "a /cv page would shadow the redirect");
 	});
 
