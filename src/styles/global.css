@@ -133,7 +133,7 @@
 }
 
 /*
- * The CV page hides the CV language that is not selected with the HTML hidden
+ * The resume page hides the resume language that is not selected with the HTML hidden
  * attribute, so the rule must beat every Tailwind display utility (Tailwind v4
  * `inline-flex` would otherwise win over a `hidden` class and four actions
  * would show at once).

@@ -1,7 +1,7 @@
 // Structural contract of the Applied AI repositioning (odd/tasks/applied-ai-repositioning.md).
 //
 // These assert the invariants a later content edit could break silently: the Works
-// order, the projects that were retired, the CV path, and the static files search
+// order, the projects that were retired, the resume path, and the static files search
 // engines read. Deliberate copy changes live in src/i18n/locales and are not
 // duplicated here, where a test could only ever agree with itself.
 import assert from "node:assert/strict";
@@ -69,64 +69,71 @@ describe("the Works restructure", () => {
 	});
 });
 
-describe("the CV lives on the site", () => {
+describe("the resume lives on the site", () => {
 	it("points the hero and footer buttons at the local page, in both languages", () => {
 		for (const lang of ["en", "es"]) {
-			assert.equal(locale(lang).home.cv_url, "/cv");
+			assert.equal(locale(lang).home.resume_url, "/resume");
 			assert.doesNotMatch(read(`src/i18n/locales/${lang}.json`), /drive\.google/);
 		}
 
-		assert.ok(existsSync(resolve(root, "src/pages/cv.astro")));
-		assert.ok(existsSync(resolve(root, "src/pages/es/cv.astro")));
+		assert.ok(existsSync(resolve(root, "src/pages/resume.astro")));
+		assert.ok(existsSync(resolve(root, "src/pages/es/resume.astro")));
 	});
 
-	it("serves both PDFs from public/cv with their download names", () => {
-		for (const name of ["Angel-Valdes-CV-EN.pdf", "Angel-Valdes-CV-ES.pdf"]) {
-			assert.ok(existsSync(resolve(root, `public/cv/${name}`)), `missing public/cv/${name}`);
+	it("redirects the old /cv URLs, which are already shared, to the resume", () => {
+		const config = read("astro.config.mjs");
+		assert.match(config, /'\/cv':\s*'\/resume'/);
+		assert.match(config, /'\/es\/cv':\s*'\/es\/resume'/);
+		assert.ok(!existsSync(resolve(root, "src/pages/cv.astro")), "a /cv page would shadow the redirect");
+	});
+
+	it("serves both PDFs from public/resume with their download names", () => {
+		for (const name of ["Angel-Valdes-Resume-EN.pdf", "Angel-Valdes-Resume-ES.pdf"]) {
+			assert.ok(existsSync(resolve(root, `public/resume/${name}`)), `missing public/resume/${name}`);
 		}
 
-		// The component derives the file name from the CV language id, so it never
+		// The component derives the file name from the resume language id, so it never
 		// spells out both names: assert the template and the download attribute.
-		const preview = read("src/components/CvPreview.astro");
-		assert.match(preview, /\/cv\/Angel-Valdes-CV-\$\{id\.toUpperCase\(\)\}\.pdf/);
-		assert.match(preview, /download=\{`Angel-Valdes-CV-\$\{id\.toUpperCase\(\)\}\.pdf`\}/);
+		const preview = read("src/components/ResumePreview.astro");
+		assert.match(preview, /\/resume\/Angel-Valdes-Resume-\$\{id\.toUpperCase\(\)\}\.pdf/);
+		assert.match(preview, /download=\{`Angel-Valdes-Resume-\$\{id\.toUpperCase\(\)\}\.pdf`\}/);
 	});
 });
 
 it("ships the page-1 previews and the script that regenerates them", () => {
 		for (const lang of ["EN", "ES"]) {
-			const png = readFileSync(resolve(root, `public/cv/Angel-Valdes-CV-${lang}-page1.png`));
+			const png = readFileSync(resolve(root, `public/resume/Angel-Valdes-Resume-${lang}-page1.png`));
 			assert.equal(png.subarray(1, 4).toString(), "PNG");
 
 			// "Optimised" here means a bounded render: a raw 110dpi letter page is
 			// about 900x1165 already, so anything past 1.5 MB would be a full-res
 			// render leaking through instead of a page-1 preview.
-			const { size } = statSync(resolve(root, `public/cv/Angel-Valdes-CV-${lang}-page1.png`));
+			const { size } = statSync(resolve(root, `public/resume/Angel-Valdes-Resume-${lang}-page1.png`));
 			assert.ok(size < 1.5 * 1024 * 1024, `page-1 PNG for ${lang} is too large: ${size} bytes`);
 		}
 
 		const { scripts } = JSON.parse(read("package.json"));
-		assert.match(scripts["cv-image"], /cv-page-image\.mjs/);
-		assert.ok(existsSync(resolve(root, "scripts/cv-page-image.mjs")));
-		assert.match(read("src/components/CvPreview.astro"), /page1\.png/);
+		assert.match(scripts["resume-image"], /resume-page-image\.mjs/);
+		assert.ok(existsSync(resolve(root, "scripts/resume-page-image.mjs")));
+		assert.match(read("src/components/ResumePreview.astro"), /page1\.png/);
 	});
 
 	it("carries the real PDF size from disk", () => {
 		// S30: the size the page prints must come from statSync, not from copy.
-		const preview = read("src/components/CvPreview.astro");
+		const preview = read("src/components/ResumePreview.astro");
 		assert.match(preview, /statSync\(/);
 		assert.doesNotMatch(preview, /\b8[0-9]\s?KB\b|\b0\.0?8\s?MB\b/i);
 
 		for (const lang of ["EN", "ES"]) {
-			assert.ok(statSync(resolve(root, `public/cv/Angel-Valdes-CV-${lang}.pdf`)).size > 0);
+			assert.ok(statSync(resolve(root, `public/resume/Angel-Valdes-Resume-${lang}.pdf`)).size > 0);
 		}
 	});
 
-	it("drives the unselected CV language pair through the hidden attribute", () => {
+	it("drives the unselected resume language pair through the hidden attribute", () => {
 		// S27: the audit found Tailwind v4 `inline-flex` beating a `hidden` class,
 		// so four actions showed at once. The unselected pair must be hidden by
 		// the HTML hidden attribute, in the markup and in the toggle script.
-		const preview = read("src/components/CvPreview.astro");
+		const preview = read("src/components/ResumePreview.astro");
 
 		assert.match(preview, /hidden=\{/, "the unselected pair must carry the hidden attribute in the markup");
 		assert.match(preview, /toggleAttribute\("hidden"/, "the script must toggle the same attribute");
@@ -179,7 +186,7 @@ describe("what search engines read", () => {
 			about: { banner: "Banner" },
 			works: { description: "Works description.", aiCategoryLabel: "AI Products" },
 			blog: { description: "Blog description." },
-			cv: { description: "CV description." },
+			resume: { description: "resume description." },
 			contact: { cta: "Contact CTA", email: "person@example.com" },
 		};
 		const urls = {
@@ -189,8 +196,8 @@ describe("what search engines read", () => {
 			worksEs: "https://e.dev/es/works/",
 			blog: "https://e.dev/blog/",
 			blogEs: "https://e.dev/es/blog/",
-			cv: "https://e.dev/cv/",
-			cvEs: "https://e.dev/es/cv/",
+			resume: "https://e.dev/resume/",
+			resumeEs: "https://e.dev/es/resume/",
 		};
 		const projects = [
 			{ id: "app", title: "App", shortDescription: "A macOS app.", category: "macos" },

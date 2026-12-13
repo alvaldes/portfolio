@@ -37,7 +37,7 @@ export const GET: APIRoute = async (context) => {
 				aiCategoryLabel: dictionary.works.categories.ai,
 			},
 			blog: { description: dictionary.blog.description },
-			cv: { description: dictionary.cv.description },
+			resume: { description: dictionary.resume.description },
 			contact: { cta: dictionary.footer.contact_me, email: dictionary.footer.mail },
 		},
 		projects: projects.map((project) => ({
@@ -58,8 +58,8 @@ export const GET: APIRoute = async (context) => {
 			worksEs: href("es", "works"),
 			blog: href("en", "blog"),
 			blogEs: href("es", "blog"),
-			cv: href("en", "cv"),
-			cvEs: href("es", "cv"),
+			resume: href("en", "resume"),
+			resumeEs: href("es", "resume"),
 		},
 	};
 

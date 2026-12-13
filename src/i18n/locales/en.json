@@ -5,7 +5,7 @@
 		"blog": "Blog",
 		"contact": "Contact me",
 		"source": "Source Code",
-		"cv": "CV",
+		"resume": "Resume",
 		"menu": "Menu",
 		"toggle-theme": "Toggle theme",
 		"theme-light": "Light",
@@ -24,7 +24,7 @@
 			"url": "/works/storico"
 		},
 		"cta": "See my work",
-		"cv_url": "/cv",
+		"resume_url": "/resume",
 		"timeline": [
 			{
 				"date": "Sep-2024 to Present",
@@ -103,13 +103,13 @@
 		"home": "Back to home",
 		"works": "See my works"
 	},
-	"cv": {
-		"title": "Curriculum Vitae",
+	"resume": {
+		"title": "Resume",
 		"headline": "Applied AI Engineer: LLMs, agents and evals on a full-stack base",
-		"description": "One-page CV of Angel L. Valdés, Applied AI Engineer: LLMs, agents and evals on a full-stack base.",
+		"description": "One-page resume of Angel L. Valdés, Applied AI Engineer: LLMs, agents and evals on a full-stack base.",
 		"download": "Download PDF",
 		"openInTab": "Open in a new tab",
-		"eyebrow": "Curriculum Vitae",
+		"eyebrow": "Resume",
 		"chipFormat": "Letter",
 		"chipPages": "1 page",
 		"chipUpdated": "Updated December 2026",
@@ -131,7 +131,7 @@
 		"glanceFocusValue": "LLM features, agents, evals; Python/FastAPI, TypeScript",
 		"nextSteps": "Next steps",
 		"nextHire": "Hiring? Let's talk",
-		"nextWorks": "See the projects behind this CV"
+		"nextWorks": "See the projects behind this resume"
 	},
 	"site": {
 		"title": "Angel L. Valdés · Applied AI Engineer",

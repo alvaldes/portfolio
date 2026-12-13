@@ -1,4 +1,4 @@
-// Contract of the built /cv page (odd/tasks/applied-ai-repositioning.md, S25-S31).
+// Contract of the built /resume page (odd/tasks/applied-ai-repositioning.md, S25-S31).
 //
 // These read the emitted HTML instead of the component, because three of the
 // promises are made by the markup the browser receives: which language pair is
@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const page = (lang) => resolve(root, `dist/client${lang === "es" ? "/es" : ""}/cv/index.html`);
+const page = (lang) => resolve(root, `dist/client${lang === "es" ? "/es" : ""}/resume/index.html`);
 const built = existsSync(page("en")) && existsSync(page("es"));
 const read = (path) => readFileSync(path, "utf8");
 const isHidden = (anchor) => /\shidden[\s>/]/.test(anchor);
@@ -21,7 +21,7 @@ const downloads = (html) => [...html.matchAll(/<a\b[^>]*\bdownload="([^"]+)"[^>]
 
 const skip = built ? false : "no build in dist/, run `npm run build` first";
 
-describe("/cv, the built page", { skip }, () => {
+describe("/resume, the built page", { skip }, () => {
 	it("shows only the selected language's actions (S27)", () => {
 		for (const [lang, suffix] of [
 			["en", "EN"],
@@ -31,8 +31,8 @@ describe("/cv, the built page", { skip }, () => {
 			const visible = anchors.filter(({ anchor }) => !isHidden(anchor));
 			const hidden = anchors.filter(({ anchor }) => isHidden(anchor));
 
-			assert.ok(visible.length > 0, `no visible download on /${lang}/cv`);
-			assert.ok(hidden.length > 0, `no hidden pair on /${lang}/cv`);
+			assert.ok(visible.length > 0, `no visible download on /${lang}/resume`);
+			assert.ok(hidden.length > 0, `no hidden pair on /${lang}/resume`);
 			for (const { file } of visible) assert.ok(file.includes(suffix), `${file} visible on the ${lang} page`);
 			for (const { file } of hidden) assert.ok(!file.includes(suffix), `${file} visible on the ${lang} page`);
 		}
@@ -43,13 +43,13 @@ describe("/cv, the built page", { skip }, () => {
 
 		// The browser's PDF viewer drew its own toolbar and a dark letterbox inside the
 		// sheet, which no CSS reaches, so the preview is the rendered page.
-		assert.doesNotMatch(html, /<iframe[^>]*data-cv-embed/);
+		assert.doesNotMatch(html, /<iframe[^>]*data-resume-embed/);
 		assert.doesNotMatch(html, /h-\[75vh\]/);
 
 		const previews = [...html.matchAll(/<a\b[^>]*>\s*<img[^>]*page1\.png[^>]*>/g)].map((m) => m[0]);
 		assert.equal(previews.length, 2, "one page-1 image per language");
 		for (const preview of previews) {
-			assert.match(preview, /href="\/cv\/Angel-Valdes-CV-[A-Z]{2}\.pdf"/, "the preview links to its PDF");
+			assert.match(preview, /href="\/resume\/Angel-Valdes-Resume-[A-Z]{2}\.pdf"/, "the preview links to its PDF");
 			assert.match(preview, /max-w-\[760px\]/, "the sheet keeps its width cap");
 			assert.match(preview, /loading="lazy"/);
 			assert.match(preview, /alt="[^"]+"/, "the preview image needs alt text");
@@ -58,11 +58,11 @@ describe("/cv, the built page", { skip }, () => {
 
 	it("reports the size of the selected file, not of the page language (S30)", () => {
 		for (const [lang, file, kb] of [
-			["en", "Angel-Valdes-CV-EN.pdf", Math.round(statSync(resolve(root, "public/cv/Angel-Valdes-CV-EN.pdf")).size / 1024)],
-			["es", "Angel-Valdes-CV-ES.pdf", Math.round(statSync(resolve(root, "public/cv/Angel-Valdes-CV-ES.pdf")).size / 1024)],
+			["en", "Angel-Valdes-Resume-EN.pdf", Math.round(statSync(resolve(root, "public/resume/Angel-Valdes-Resume-EN.pdf")).size / 1024)],
+			["es", "Angel-Valdes-Resume-ES.pdf", Math.round(statSync(resolve(root, "public/resume/Angel-Valdes-Resume-ES.pdf")).size / 1024)],
 		]) {
-			// The chip carries data-cv-lang so it switches with the version selector.
-			const chips = [...read(page(lang)).matchAll(/<li data-cv-lang="(en|es)"[^>]*>([\s\S]*?)<\/li>/g)];
+			// The chip carries data-resume-lang so it switches with the version selector.
+			const chips = [...read(page(lang)).matchAll(/<li data-resume-lang="(en|es)"[^>]*>([\s\S]*?)<\/li>/g)];
 			const chip = chips.find(([, id]) => id === lang);
 			assert.ok(chip, `no size chip for ${lang}`);
 			assert.match(chip[2], new RegExp(`${kb} KB`), `${file} should read ${kb} KB`);

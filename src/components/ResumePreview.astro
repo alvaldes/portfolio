@@ -5,31 +5,31 @@ import { fileURLToPath } from "node:url";
 import { getLangFromUrl, getLocalizedPathname, useTranslations } from "../i18n/utils";
 import Section from "./Section.astro";
 
-// The site language decides which CV shows by default; the visitor can still
+// The site language decides which resume shows by default; the visitor can still
 // pick the other one below, independently of the page language.
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
-const cvLanguages = [
+const resumeLanguages = [
 	{ id: "en", name: "English" },
 	{ id: "es", name: "Español" },
 ] as const;
 
-type CvLang = (typeof cvLanguages)[number]["id"];
+type ResumeLang = (typeof resumeLanguages)[number]["id"];
 
-const pdf = (id: CvLang) => `/cv/Angel-Valdes-CV-${id.toUpperCase()}.pdf`;
+const pdf = (id: ResumeLang) => `/resume/Angel-Valdes-Resume-${id.toUpperCase()}.pdf`;
 
 // S30: the file size is read from the PDF on disk, never copied into copy.
 // The module lives in src/components under `astro dev`, but in a bundled
 // chunk under .vercel/output/server during prerender, so try both anchors.
-const pdfPath = (id: CvLang) => {
-	const name = `Angel-Valdes-CV-${id.toUpperCase()}.pdf`;
+const pdfPath = (id: ResumeLang) => {
+	const name = `Angel-Valdes-Resume-${id.toUpperCase()}.pdf`;
 	const candidates = [
-		resolve(process.cwd(), "public/cv", name),
-		resolve(dirname(fileURLToPath(import.meta.url)), "../../public/cv", name),
+		resolve(process.cwd(), "public/resume", name),
+		resolve(dirname(fileURLToPath(import.meta.url)), "../../public/resume", name),
 	];
 	const found = candidates.find((path) => existsSync(path));
-	if (!found) throw new Error(`CV PDF not found for ${id}: tried ${candidates.join(" and ")}`);
+	if (!found) throw new Error(`resume PDF not found for ${id}: tried ${candidates.join(" and ")}`);
 	return found;
 };
 const prettySize = (bytes: number) => {
@@ -45,51 +45,51 @@ const chip = "rounded-full bg-foreground/10 px-3 py-1 text-xs font-semibold text
 const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 ---
 
-<Section id="cv" class="mx-auto flex flex-col gap-8 py-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-x-12" data-cv-preview data-cv-default={lang}>
+<Section id="resume" class="mx-auto flex flex-col gap-8 py-4 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-x-12" data-resume-preview data-resume-default={lang}>
 	<!--
 		S30: the file size comes from statSync on the real PDFs, so it is always
-		current. The page count (cv.chipPages / cv.paperPages) and the update
-		date (cv.chipUpdated) are copy in the locale files: the author bumps
-		those keys whenever the PDFs in public/cv are replaced.
+		current. The page count (resume.chipPages / resume.paperPages) and the update
+		date (resume.chipUpdated) are copy in the locale files: the author bumps
+		those keys whenever the PDFs in public/resume are replaced.
 	-->
 	<header class="lg:col-span-2">
-		<p class="text-xs font-bold tracking-[0.25em] text-secondary uppercase">{t("cv.eyebrow")}</p>
-		<h1 class="mt-2 max-w-3xl text-2xl font-bold text-balance md:text-3xl">{t("cv.headline")}</h1>
+		<p class="text-xs font-bold tracking-[0.25em] text-secondary uppercase">{t("resume.eyebrow")}</p>
+		<h1 class="mt-2 max-w-3xl text-2xl font-bold text-balance md:text-3xl">{t("resume.headline")}</h1>
 		<ul class="mt-4 flex flex-wrap gap-2">
 			{
 				// The size belongs to the file, so it switches with the selected version
 				// instead of staying on the page language (S30).
-				cvLanguages.map(({ id }) => (
-					<li data-cv-lang={id} hidden={id !== lang} class={chip}>
-						PDF · {t("cv.chipFormat")} · {t("cv.chipPages")} · {pdfSizes[id]}
+				resumeLanguages.map(({ id }) => (
+					<li data-resume-lang={id} hidden={id !== lang} class={chip}>
+						PDF · {t("resume.chipFormat")} · {t("resume.chipPages")} · {pdfSizes[id]}
 					</li>
 				))
 			}
-			<li class={chip}>{t("cv.chipUpdated")}</li>
-			<li class={chip}>{t("cv.chipLanguages")}</li>
+			<li class={chip}>{t("resume.chipUpdated")}</li>
+			<li class={chip}>{t("resume.chipLanguages")}</li>
 		</ul>
 	</header>
 
 	<!--
-		Version selector and the per-language actions. For cv.* copy blocks,
+		Version selector and the per-language actions. For resume.* copy blocks,
 		the selected language's actions start visible and the other pair
 		carries the HTML hidden attribute (never a `hidden` class: in Tailwind
 		v4 the display utility would beat it and four actions showed — S27).
 	-->
 	<div class={`${card} lg:col-start-1`}>
-		<p id="cv-version-label" class="text-xs tracking-widest text-foreground/60 font-bold uppercase">{t("cv.version")}</p>
+		<p id="resume-version-label" class="text-xs tracking-widest text-foreground/60 font-bold uppercase">{t("resume.version")}</p>
 
 		<!--
-			CV language selector: real buttons with aria-pressed, so the selection is
+			Resume language selector: real buttons with aria-pressed, so the selection is
 			announced to screen readers instead of only being coloured. Works without
 			JavaScript too: the default render already matches aria-pressed.
 		-->
-		<div class="mt-2 inline-flex rounded-full bg-foreground/10 p-1" role="group" aria-labelledby="cv-version-label">
+		<div class="mt-2 inline-flex rounded-full bg-foreground/10 p-1" role="group" aria-labelledby="resume-version-label">
 			{
-				cvLanguages.map(({ id, name }) => (
+				resumeLanguages.map(({ id, name }) => (
 					<button
 						type="button"
-						data-cv-language={id}
+						data-resume-language={id}
 						aria-pressed={id === lang}
 						class="cursor-pointer rounded-full px-4 py-1.5 text-sm font-bold text-foreground/70 transition-colors aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-primary"
 					>
@@ -102,27 +102,27 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 		<!--
 			Both language pairs are in the DOM and reachable with JavaScript disabled:
 			download (with the required download attribute) and "open in a new tab",
-			per CV. Below md the sticky bottom bar carries these actions instead.
+			per resume. Below md the sticky bottom bar carries these actions instead.
 		-->
 		<div class="mt-5 flex flex-col gap-3 max-md:hidden">
 			{
-				cvLanguages.map(({ id }) => (
+				resumeLanguages.map(({ id }) => (
 					<>
 						<a
-							data-cv-lang={id}
-							data-cv-download
+							data-resume-lang={id}
+							data-resume-download
 							hidden={id !== lang}
 							href={pdf(id)}
-							download={`Angel-Valdes-CV-${id.toUpperCase()}.pdf`}
+							download={`Angel-Valdes-Resume-${id.toUpperCase()}.pdf`}
 							class="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-center font-bold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary"
 						>
 							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
 								<path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
 							</svg>
-							{t("cv.download")}
+							{t("resume.download")}
 						</a>
 						<a
-							data-cv-lang={id}
+							data-resume-lang={id}
 							hidden={id !== lang}
 							href={pdf(id)}
 							target="_blank"
@@ -132,27 +132,27 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
 								<path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
 							</svg>
-							{t("cv.openInTab")}
+							{t("resume.openInTab")}
 						</a>
 					</>
 				))
 			}
 			<button
 				type="button"
-				data-cv-copy
-				data-cv-copied={t("cv.copied")}
+				data-resume-copy
+				data-resume-copied={t("resume.copied")}
 				class="flex cursor-pointer items-center gap-2 px-1 py-1 text-sm font-medium text-foreground/70 focus-visible:outline-2 focus-visible:outline-primary hover:text-foreground"
 			>
 				<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
 				</svg>
-				<span data-cv-copy-label>{t("cv.copyLink")}</span>
+				<span data-resume-copy-label>{t("resume.copyLink")}</span>
 			</button>
 		</div>
 	</div>
 
 	<!--
-		The preview column: the first page of the selected CV, as an image, in a paper
+		The preview column: the first page of the selected resume, as an image, in a paper
 		frame. It was an embedded PDF first, and the browser's viewer drew its own
 		toolbar and a dark letterbox inside the sheet, which no CSS can reach.
 	-->
@@ -162,32 +162,32 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 				<svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
 					<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
 				</svg>
-				{cvLanguages.map(({ id }) => (
-					<span data-cv-lang={id} hidden={id !== lang} class="truncate font-semibold text-foreground/80">{pdf(id).replace("/cv/", "")}</span>
+				{resumeLanguages.map(({ id }) => (
+					<span data-resume-lang={id} hidden={id !== lang} class="truncate font-semibold text-foreground/80">{pdf(id).replace("/resume/", "")}</span>
 				))}
 			</div>
-			<span class="shrink-0 whitespace-nowrap text-foreground/60">{t("cv.chipFormat")} · {t("cv.paperPages")}</span>
-			{cvLanguages.map(({ id }) => (
-				<a data-cv-lang={id} hidden={id !== lang} href={pdf(id)} target="_blank" rel="noopener noreferrer" class="shrink-0 whitespace-nowrap font-bold text-secondary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
-					{t("cv.openFull")}
+			<span class="shrink-0 whitespace-nowrap text-foreground/60">{t("resume.chipFormat")} · {t("resume.paperPages")}</span>
+			{resumeLanguages.map(({ id }) => (
+				<a data-resume-lang={id} hidden={id !== lang} href={pdf(id)} target="_blank" rel="noopener noreferrer" class="shrink-0 whitespace-nowrap font-bold text-secondary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
+					{t("resume.openFull")}
 				</a>
 			))}
 		</div>
 
 		{
-			cvLanguages.map(({ id, name }) => (
+			resumeLanguages.map(({ id, name }) => (
 				<a
-					data-cv-lang={id}
+					data-resume-lang={id}
 					hidden={id !== lang}
 					href={pdf(id)}
 					target="_blank"
 					rel="noopener noreferrer"
-					aria-label={`${t("cv.openFull")} · ${name}`}
+					aria-label={`${t("resume.openFull")} · ${name}`}
 					class="mx-auto block w-full max-w-[760px] rounded-lg bg-white p-2 shadow-lg ring-1 ring-foreground/10 focus-visible:outline-2 focus-visible:outline-primary"
 				>
 					<img
-						src={`/cv/Angel-Valdes-CV-${id.toUpperCase()}-page1.png`}
-						alt={`${t("cv.title")} · ${name}`}
+						src={`/resume/Angel-Valdes-Resume-${id.toUpperCase()}-page1.png`}
+						alt={`${t("resume.title")} · ${name}`}
 						loading="lazy"
 						width={935}
 						height={1210}
@@ -199,37 +199,37 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 	</div>
 
 	<!--
-		At a glance: every claim comes from the CV itself. If the PDF changes,
+		At a glance: every claim comes from the resume itself. If the PDF changes,
 		these strings change with it — nothing is invented here (S29).
 	-->
 	<div class={`${card} lg:col-start-1`}>
-		<h2 class="text-lg font-bold">{t("cv.atGlance")}</h2>
+		<h2 class="text-lg font-bold">{t("resume.atGlance")}</h2>
 		<dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
-			<dt class="font-bold text-foreground/80">{t("cv.glanceRole")}</dt>
-			<dd>{t("cv.glanceRoleValue")}</dd>
-			<dt class="font-bold text-foreground/80">{t("cv.glanceLocation")}</dt>
-			<dd>{t("cv.glanceLocationValue")}</dd>
-			<dt class="font-bold text-foreground/80">{t("cv.glanceExperience")}</dt>
-			<dd>{t("cv.glanceExperienceValue")}</dd>
-			<dt class="font-bold text-foreground/80">{t("cv.glanceFocus")}</dt>
-			<dd>{t("cv.glanceFocusValue")}</dd>
+			<dt class="font-bold text-foreground/80">{t("resume.glanceRole")}</dt>
+			<dd>{t("resume.glanceRoleValue")}</dd>
+			<dt class="font-bold text-foreground/80">{t("resume.glanceLocation")}</dt>
+			<dd>{t("resume.glanceLocationValue")}</dd>
+			<dt class="font-bold text-foreground/80">{t("resume.glanceExperience")}</dt>
+			<dd>{t("resume.glanceExperienceValue")}</dd>
+			<dt class="font-bold text-foreground/80">{t("resume.glanceFocus")}</dt>
+			<dd>{t("resume.glanceFocusValue")}</dd>
 		</dl>
 	</div>
 
-	<!-- Two next steps after the CV, in works and in mail. -->
-	<nav class={`${card} flex flex-col gap-3 lg:col-start-1`} aria-label={t("cv.nextSteps")}>
+	<!-- Two next steps after the resume, in works and in mail. -->
+	<nav class={`${card} flex flex-col gap-3 lg:col-start-1`} aria-label={t("resume.nextSteps")}>
 		<a
 			href="mailto:alvaldes.dev@gmail.com"
 			class="flex items-center justify-between gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm text-center font-bold whitespace-nowrap text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary"
 		>
-			<span class="truncate">{t("cv.nextHire")}</span>
+			<span class="truncate">{t("resume.nextHire")}</span>
 			<span aria-hidden="true" class="shrink-0">→</span>
 		</a>
 		<a
 			href={getLocalizedPathname("/works", lang)}
 			class="flex items-center justify-between gap-2 rounded-xl bg-secondary/10 px-4 py-2.5 text-sm text-center font-bold whitespace-nowrap text-secondary hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-primary"
 		>
-			<span class="truncate">{t("cv.nextWorks")}</span>
+			<span class="truncate">{t("resume.nextWorks")}</span>
 			<span aria-hidden="true" class="shrink-0">→</span>
 		</a>
 	</nav>
@@ -240,26 +240,26 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 	-->
 	<div class="sticky bottom-0 z-20 -mx-4 flex items-center gap-3 border-t border-foreground/10 bg-background/95 px-4 py-3 backdrop-blur md:hidden">
 		{
-			cvLanguages.map(({ id }) => (
+			resumeLanguages.map(({ id }) => (
 				<>
 					<a
-						data-cv-lang={id}
+						data-resume-lang={id}
 						hidden={id !== lang}
 						href={pdf(id)}
-						download={`Angel-Valdes-CV-${id.toUpperCase()}.pdf`}
+						download={`Angel-Valdes-Resume-${id.toUpperCase()}.pdf`}
 						class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-bold text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-primary"
 					>
-						{t("cv.download")} · {id.toUpperCase()}
+						{t("resume.download")} · {id.toUpperCase()}
 					</a>
 					<a
-						data-cv-lang={id}
+						data-resume-lang={id}
 						hidden={id !== lang}
 						href={pdf(id)}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="flex items-center justify-center gap-2 rounded-xl bg-secondary/10 px-4 py-2.5 text-center text-sm font-bold text-secondary hover:bg-secondary/20 focus-visible:outline-2 focus-visible:outline-primary"
 					>
-						{t("cv.openInTabLong")}
+						{t("resume.openInTabLong")}
 					</a>
 				</>
 			))
@@ -271,43 +271,43 @@ const card = "rounded-2xl bg-foreground/5 p-6 ring-1 ring-foreground/10";
 	// Small inline script driven by data attributes, like LangSwitcher and
 	// GoToTop; no framework island. Scoped per instance so the Astro-deduped
 	// bundle never binds twice.
-	document.querySelectorAll<HTMLElement>("[data-cv-preview]").forEach((root) => {
-		const buttons = root.querySelectorAll<HTMLButtonElement>("[data-cv-language]");
-		// Every element bound to one CV language: the card actions, the sticky-bar
+	document.querySelectorAll<HTMLElement>("[data-resume-preview]").forEach((root) => {
+		const buttons = root.querySelectorAll<HTMLButtonElement>("[data-resume-language]");
+		// Every element bound to one resume language: the card actions, the sticky-bar
 		// actions, the meta-bar pieces and the page-1 image link.
-		const pieces = root.querySelectorAll<HTMLElement>("[data-cv-lang]");
-		const copyButton = root.querySelector<HTMLButtonElement>("[data-cv-copy]");
-		const copyLabel = copyButton?.querySelector<HTMLElement>("[data-cv-copy-label]");
+		const pieces = root.querySelectorAll<HTMLElement>("[data-resume-lang]");
+		const copyButton = root.querySelector<HTMLButtonElement>("[data-resume-copy]");
+		const copyLabel = copyButton?.querySelector<HTMLElement>("[data-resume-copy-label]");
 		if (buttons.length === 0 || pieces.length === 0) return;
 
-		let selected = root.dataset.cvDefault ?? "en";
+		let selected = root.dataset.resumeDefault ?? "en";
 
 		function select(pdfLang: string) {
 			selected = pdfLang;
 			for (const button of buttons) {
-				button.setAttribute("aria-pressed", String(button.dataset.cvLanguage === pdfLang));
+				button.setAttribute("aria-pressed", String(button.dataset.resumeLanguage === pdfLang));
 			}
 			// The HTML hidden attribute, not a `hidden` class: in Tailwind v4 the
 			// display utility would beat the class and both pairs would show (S27).
-			for (const piece of pieces) piece.toggleAttribute("hidden", piece.dataset.cvLang !== pdfLang);
+			for (const piece of pieces) piece.toggleAttribute("hidden", piece.dataset.resumeLang !== pdfLang);
 		}
 
 		for (const button of buttons) {
-			const { cvLanguage } = button.dataset;
-			if (!cvLanguage) continue;
-			button.addEventListener("click", () => select(cvLanguage));
+			const { resumeLanguage } = button.dataset;
+			if (!resumeLanguage) continue;
+			button.addEventListener("click", () => select(resumeLanguage));
 		}
 
 		// Copy link: copies the absolute URL of the selected language's PDF.
 		copyButton?.addEventListener("click", async () => {
-			const link = root.querySelector<HTMLAnchorElement>(`[data-cv-download][data-cv-lang="${selected}"]`);
+			const link = root.querySelector<HTMLAnchorElement>(`[data-resume-download][data-resume-lang="${selected}"]`);
 			const href = link?.getAttribute("href");
 			if (!href) return;
 			try {
 				await navigator.clipboard.writeText(new URL(href, location.href).href);
 				if (copyButton && copyLabel) {
 					const original = copyLabel.textContent;
-					copyLabel.textContent = copyButton.dataset.cvCopied ?? original ?? "";
+					copyLabel.textContent = copyButton.dataset.resumeCopied ?? original ?? "";
 					setTimeout(() => {
 						if (copyLabel && original) copyLabel.textContent = original;
 					}, 2000);

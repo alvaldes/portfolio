@@ -10,6 +10,11 @@ export default defineConfig({
   // Static by default; the adapter only serves pages that opt out of prerendering (the 404).
   adapter: vercel(),
   integrations: [react(), sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } } })],
+  // The page was /cv before it became the resume; links already shared keep working.
+  redirects: {
+    '/cv': '/resume',
+    '/es/cv': '/es/resume',
+  },
   markdown: {
     shikiConfig: {
       // Both themes are emitted as CSS variables; global.css applies the one of the site theme.

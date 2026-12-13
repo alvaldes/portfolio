@@ -32,7 +32,7 @@ export interface LlmsDictionary {
 	about: { banner: string };
 	works: { description: string; aiCategoryLabel: string };
 	blog: { description: string };
-	cv: { description: string };
+	resume: { description: string };
 	contact: { cta: string; email: string };
 }
 
@@ -44,8 +44,8 @@ export interface LlmsUrls {
 	worksEs: string;
 	blog: string;
 	blogEs: string;
-	cv: string;
-	cvEs: string;
+	resume: string;
+	resumeEs: string;
 }
 
 /** The already-resolved input of the builder: dictionary values, collections, URLs. */
@@ -63,7 +63,7 @@ export interface LlmsData {
  */
 export function buildLlmsTxt(data: LlmsData): string {
 	const { dictionary, projects, posts, urls } = data;
-	const { site, about, works, blog, cv, contact } = dictionary;
+	const { site, about, works, blog, resume, contact } = dictionary;
 
 	// The Works page renders the AI category first; llms.txt lists the same
 	// grouping, in whatever order the caller handed over per group.
@@ -95,10 +95,10 @@ export function buildLlmsTxt(data: LlmsData): string {
 		"",
 		...postLines,
 		"",
-		"## CV",
+		"## Resume",
 		"",
-		cv.description,
-		`${urls.cv} (Spanish: ${urls.cvEs})`,
+		resume.description,
+		`${urls.resume} (Spanish: ${urls.resumeEs})`,
 		"",
 		"## Contact",
 		"",

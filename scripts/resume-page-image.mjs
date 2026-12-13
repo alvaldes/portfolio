@@ -1,6 +1,6 @@
-// Renders page 1 of each CV PDF into the PNG the mobile CV preview links to.
+// Renders page 1 of each resume PDF into the PNG the mobile resume preview links to.
 //
-// Usage: npm run cv-image
+// Usage: npm run resume-image
 // Needs pdftoppm (poppler, expected at /opt/homebrew/bin), honouring
 // PDFTOPPM if the binary lives somewhere else.
 import { execFileSync } from "node:child_process";
@@ -17,10 +17,10 @@ if (!existsSync(pdftoppm)) {
 }
 
 // Letter is 8.5in wide, so 110 dpi yields about 935px: the preview size the
-// CV page declares on its <img>, without a full-resolution render.
+// resume page declares on its <img>, without a full-resolution render.
 for (const lang of ["EN", "ES"]) {
-	const pdf = resolve(root, `public/cv/Angel-Valdes-CV-${lang}.pdf`);
-	const out = resolve(root, `public/cv/Angel-Valdes-CV-${lang}-page1`);
+	const pdf = resolve(root, `public/resume/Angel-Valdes-Resume-${lang}.pdf`);
+	const out = resolve(root, `public/resume/Angel-Valdes-Resume-${lang}-page1`);
 	execFileSync(
 		pdftoppm,
 		["-png", "-f", "1", "-l", "1", "-singlefile", "-r", "110", pdf, out],
