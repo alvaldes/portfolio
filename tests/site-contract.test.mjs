@@ -14,17 +14,18 @@ import { buildLlmsTxt } from "../src/lib/llms.ts";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), "utf8");
 const locale = (lang) => JSON.parse(read(`src/i18n/locales/${lang}.json`));
-const projects = JSON.parse(read("src/content/projects.json"));
+// Sorted the way src/lib/projects.ts shows them: by "order", not by position in the file.
+const projects = JSON.parse(read("src/content/projects.json")).toSorted((a, b) => a.order - b.order);
 
 describe("the Works restructure", () => {
 	it("leads with the AI category, in the agreed order", () => {
 		assert.deepEqual(
 			projects.map((project) => project.id),
-			["storico", "localllm-dataforge", "launch-skills", "jump", "netty", "velo", "csv2trello"],
+			["storico", "localllm-dataforge", "launch-skills", "stare", "netty", "jump", "velo", "csv2trello"],
 		);
 		assert.deepEqual(
 			projects.map((project) => project.category),
-			["ai", "ai", "ai", "macos", "macos", "terminal", "terminal"],
+			["ai", "ai", "ai", "macos", "macos", "macos", "terminal", "terminal"],
 		);
 	});
 

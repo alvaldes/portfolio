@@ -1,0 +1,5 @@
+---
+shortDescription: "Una app para la barra de menú de macOS para dibujar sobre cualquier app, capturar la pantalla con tus marcas y pegar la imagen donde quieras."
+---
+
+**Stare** es una app para la barra de menú de macOS para señalar cosas en tu pantalla. Al presionar `⌥⇧A`, una lámina transparente cubre la pantalla, incluso las apps a pantalla completa, mientras la app de abajo conserva el foco. Puedes marcar con flechas, resaltados, recuadros, pasos numerados, un desenfoque y un foco, en ocho tintas, y cada herramienta está a una tecla. Al presionar `S`, tu pantalla con tus marcas aparece en una tarjeta en la esquina, lista para copiar, guardar o arrastrar a un chat, un issue o un documento; `⇧S` captura un área y `⌥S` una sola ventana. También tiene una pizarra, un historial de capturas, un editor con recorte, un resaltado del puntero para presentar y reconocimiento de texto y códigos QR en el propio equipo con Vision. Todos los atajos se pueden cambiar. Dibujar no necesita permisos, capturar pide Grabación de pantalla una sola vez, no hay cuenta que crear y las capturas se quedan en tu Mac.

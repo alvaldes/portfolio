@@ -50,7 +50,7 @@
 	},
 	{
 		"id": "jump",
-		"order": 4,
+		"order": 6,
 		"category": "macos",
 		"title": "JUMP",
 		"seoTitle": "JUMP: keyboard navigation for macOS",
@@ -81,8 +81,24 @@
 		"thumbMockup": "thumbMockup.webp"
 	},
 	{
+		"id": "stare",
+		"order": 4,
+		"category": "macos",
+		"title": "Stare",
+		"seoTitle": "Stare: draw on your screen on macOS",
+		"year": "2026",
+		"website": "https://stare.alvaldes.workers.dev",
+		"sourceCode": "https://github.com/alvaldes/stare",
+		"platform": "macOS",
+		"active": 1,
+		"stack": "Swift, SwiftUI, AppKit, ScreenCaptureKit, Vision",
+		"thumbCard": "thumbCard.webp",
+		"thumbFirst": "thumbFirst.webp",
+		"thumbMockup": "thumbMockup.webp"
+	},
+	{
 		"id": "velo",
-		"order": 6,
+		"order": 7,
 		"category": "terminal",
 		"title": "velo",
 		"seoTitle": "velo: terminal music player in Rust",
@@ -100,7 +116,7 @@
 	},
 	{
 		"id": "csv2trello",
-		"order": 7,
+		"order": 8,
 		"category": "terminal",
 		"title": "csv2trello",
 		"seoTitle": "csv2trello: CSV to Trello boards",
