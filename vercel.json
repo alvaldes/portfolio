@@ -25,6 +25,8 @@
     { "source": "/cv", "destination": "/resume/", "permanent": true },
     { "source": "/cv/", "destination": "/resume/", "permanent": true },
     { "source": "/es/cv", "destination": "/es/resume/", "permanent": true },
-    { "source": "/es/cv/", "destination": "/es/resume/", "permanent": true }
+    { "source": "/es/cv/", "destination": "/es/resume/", "permanent": true },
+    { "source": "/cv/Angel-Valdes-CV-EN.pdf", "destination": "/resume/Angel-Valdes-Resume-EN.pdf", "permanent": true },
+    { "source": "/cv/Angel-Valdes-CV-ES.pdf", "destination": "/resume/Angel-Valdes-Resume-ES.pdf", "permanent": true }
   ]
 }

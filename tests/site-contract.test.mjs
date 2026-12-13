@@ -89,6 +89,9 @@ describe("the resume lives on the site", () => {
 			["/cv/", "/resume/"],
 			["/es/cv", "/es/resume/"],
 			["/es/cv/", "/es/resume/"],
+			// The old PDFs may be indexed or saved in past applications.
+			["/cv/Angel-Valdes-CV-EN.pdf", "/resume/Angel-Valdes-Resume-EN.pdf"],
+			["/cv/Angel-Valdes-CV-ES.pdf", "/resume/Angel-Valdes-Resume-ES.pdf"],
 		]) {
 			const rule = redirects.find((redirect) => redirect.source === source);
 			assert.ok(rule, `no redirect for ${source}`);
